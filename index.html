@@ -1,139 +1,265 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-<script id="gs-pointerlock-guard">
-  function gsLockNoise(r){ var s = String((r && (r.name + ' ' + r.message)) || r); return /pointer ?lock/i.test(s) || /WrongDocumentError/.test(s); }
-  window.addEventListener('unhandledrejection', function(e){ if (gsLockNoise(e.reason)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  window.addEventListener('error', function(e){ if (gsLockNoise(e.error || e.message)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-</script>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grapple Strike · FPS com arpão, grátis no navegador</title>
+<meta name="description" content="Grapple Strike: FPS multiplayer rápido com arpão, bunny hop e red dot. Grátis, direto no navegador. Jogue contra bots ou crie uma sala com os amigos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grapple Strike">
+<meta property="og:description" content="FPS rápido com arpão, bunny hop e red dot. Grátis, direto no navegador: contra bots ou com os amigos por código de sala.">
+<meta property="og:url" content="https://caiolatini.github.io/grapple-strike/">
+<meta property="og:image" content="https://caiolatini.github.io/grapple-strike/site/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14161c">
+<link rel="icon" type="image/png" href="site/img/icon.png">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
 
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | Grapple Strike</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Grapple Strike</div>
-      </div>
+<header class="topbar">
+  <a class="brand" href="#topo" aria-label="Grapple Strike, início"><img src="site/img/icon.png" alt="" width="32" height="32"><span>Grapple Strike</span></a>
+  <nav>
+    <a href="#comecar">Começar</a>
+    <a href="#amigos">Com amigos</a>
+    <a href="#controles">Controles</a>
+    <a href="#mapas">Mapas</a>
+    <a href="#ajuda">Ajuda</a>
+  </nav>
+  <a class="btn btn-sm" href="jogar/">Jogar</a>
+</header>
+
+<section class="hero" id="topo">
+  <div class="hero-bg" style="background-image:url('site/img/hero.jpg')"></div>
+  <div class="hero-inner">
+    <div class="emblem" aria-hidden="true">
+      <img class="ring" src="site/img/emblem_ring.png" alt="">
+      <img class="hook" src="site/img/emblem_hook.png" alt="">
     </div>
-    <script>
-      var canvas = document.querySelector("#unity-canvas");
+    <h1><img src="site/img/wordmark.png" alt="Grapple Strike" class="wordmark"></h1>
+    <p class="tagline">FPS rápido com <b>arpão</b>, <b>bunny hop</b> e <b>red dot</b>.<br>Grátis, direto no navegador. Sem instalar nada.</p>
+    <div class="cta">
+      <a class="btn btn-big" href="jogar/">▶&nbsp; Jogar agora</a>
+      <a class="btn btn-ghost" href="#comecar">Como jogar</a>
+    </div>
+    <p class="req">PC com teclado e mouse · Chrome, Edge ou Firefox · cerca de 18 MB na primeira vez</p>
+    <div class="share">
+      <span>Chame os amigos:</span>
+      <code id="link">caiolatini.github.io/grapple-strike</code>
+      <button class="copy" data-copy="https://caiolatini.github.io/grapple-strike/" type="button">Copiar link</button>
+    </div>
+  </div>
+</section>
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
+<main>
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/WebGL.data.unityweb",
-        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
-        codeUrl: buildUrl + "/WebGL.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "GrappleStrike",
-        productName: "Grapple Strike",
-        productVersion: "1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
+<section id="comecar" class="block">
+  <h2><span>01</span> Comece em 30 segundos</h2>
+  <ol class="steps">
+    <li>
+      <div class="num">1</div>
+      <h3>Abra o jogo</h3>
+      <p>Clique em <a href="jogar/"><b>Jogar agora</b></a> e espere carregar. Digite seu nome no menu.</p>
+    </li>
+    <li>
+      <div class="num">2</div>
+      <h3>Escolha como jogar</h3>
+      <p><b>CONTRA MÁQUINA</b> para treinar sozinho com bots. <b>HOSPEDAR</b> ou <b>ENTRAR</b> para jogar com amigos.</p>
+    </li>
+    <li>
+      <div class="num">3</div>
+      <h3>Clique na tela</h3>
+      <p>O clique prende o mouse no jogo para mirar. <kbd>Esc</kbd> solta o mouse. Para voltar, clique de novo.</p>
+    </li>
+  </ol>
+  <p class="hint">Dica: o botão <b>Tela cheia</b>, no topo da página do jogo, deixa tudo mais imersivo.</p>
+</section>
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
+<section id="amigos" class="block">
+  <h2><span>02</span> Jogar com amigos</h2>
+  <p class="lead">Não precisa de conta nem de abrir portas. Um cria a sala e os outros entram com um código.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Quem cria a sala</h3>
+      <ol class="list">
+        <li>Abra o jogo e clique em <b>HOSPEDAR</b>.</li>
+        <li>No lobby aparece o <b>código da sala</b> (6 letras e números). Clique em <b>COPIAR</b> e mande para os amigos.</li>
+        <li>Escolha o modo, o mapa e quantos bots cada time terá.</li>
+        <li>Quando todos entrarem, clique em <b>INICIAR PARTIDA</b>.</li>
+      </ol>
+      <p class="warn">Deixe a aba do jogo <b>aberta e visível</b>. Se você trocar de aba ou minimizar, o navegador congela o jogo e a partida trava para todos.</p>
+    </div>
+    <div class="card">
+      <h3>Quem entra</h3>
+      <ol class="list">
+        <li>Abra o mesmo link: <a href="jogar/">caiolatini.github.io/grapple-strike/jogar</a>.</li>
+        <li>Clique em <b>ENTRAR</b>.</li>
+        <li>Digite o código que recebeu. Pronto, você está no lobby.</li>
+        <li>Escolha seu time e espere o host iniciar.</li>
+      </ol>
+      <p class="ok">Quem tem a versão para Windows também pode entrar: lá, escolha <b>SALA ONLINE</b>. Navegador e PC jogam juntos.</p>
+    </div>
+  </div>
+</section>
 
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
+<section id="controles" class="block">
+  <h2><span>03</span> Controles</h2>
+  <div class="keys">
+    <div class="key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>mover</span></div>
+    <div class="key"><kbd class="wide">Espaço</kbd><span>pular · segure para <b>bunny hop</b> automático</span></div>
+    <div class="key hot"><kbd>X</kbd><span><b>arpão</b> (segure): prende onde você mira e te puxa. 3 cargas</span></div>
+    <div class="key"><kbd>🖱 Esq.</kbd><span>atirar</span></div>
+    <div class="key"><kbd>🖱 Dir.</kbd><span>mirar (red dot, mira aberta ou luneta)</span></div>
+    <div class="key"><kbd>R</kbd><span>recarregar</span></div>
+    <div class="key"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>trocar de arma (ou a roda do mouse)</span></div>
+    <div class="key"><kbd>C</kbd><span>agachar (no ar: encolher as pernas)</span></div>
+    <div class="key"><kbd>Shift</kbd><span>andar em silêncio</span></div>
+    <div class="key"><kbd>Q</kbd><kbd>E</kbd><span>inclinar para espiar · no ar: girar o corpo</span></div>
+    <div class="key"><kbd>V</kbd><span>modo de tiro (rajada / automático)</span></div>
+    <div class="key"><kbd>B</kbd><span>arsenal: escolher as armas</span></div>
+    <div class="key"><kbd>F</kbd><span>inspecionar a arma · morto: ver como morreu</span></div>
+    <div class="key"><kbd>E</kbd><span>morto: assumir um bot do seu time</span></div>
+    <div class="key"><kbd>Tab</kbd><span>placar</span></div>
+    <div class="key"><kbd>Esc</kbd><span>pausa e solta o mouse</span></div>
+  </div>
+  <p class="hint">No navegador, agachar é só no <kbd>C</kbd>, porque <kbd>Ctrl</kbd>+<kbd>W</kbd> fecharia a aba. Sensibilidade, FOV, volume, música, retícula e gráficos ficam no menu, e o navegador guarda tudo.</p>
+</section>
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
+<section id="jogo" class="block">
+  <h2><span>04</span> O que tem no jogo</h2>
+  <div class="features">
+    <article class="feature">
+      <img src="site/img/lapso-neon.jpg" alt="Ilha neon do Lapso Temporal diante do buraco negro" loading="lazy">
+      <div>
+        <h3>Movimento de verdade</h3>
+        <p>Air strafe, bunny hop e um <b>arpão</b> que te puxa sem perder o embalo. Atravesse o mapa voando, balance entre prédios e chegue onde ninguém espera.</p>
+      </div>
+    </article>
+    <article class="feature">
+      <img src="site/img/reddot.jpg" alt="Inimigo pintado de rosa pela mira red dot" loading="lazy">
+      <div>
+        <h3>A vantagem do red dot</h3>
+        <p>Mirando com uma arma de red dot, o inimigo que você vê fica <b>pintado na cor da sua mira</b>. Se ele se esconder, a marca ainda dura 1 segundo. Escolha formato e cor no menu.</p>
+      </div>
+    </article>
+    <article class="feature">
+      <img src="site/img/skins.jpg" alt="Grade com as skins de todas as armas" loading="lazy">
+      <div>
+        <h3>8 armas e dezenas de skins</h3>
+        <p>Katana, P9 Vespa, Magnum Trovão, P67 Vespeiro, AR-7 Falcão, M60 Bigorna, Escopeta Brava e a sniper Lança-500. Munição infinita, recuo que dá para aprender e skins desenhadas para o jogo no <b>ARSENAL</b>.</p>
+      </div>
+    </article>
+    <article class="feature">
+      <img src="site/img/lobby.jpg" alt="Lobby com os times, os mapas e os bots" loading="lazy">
+      <div>
+        <h3>Bots para treinar ou completar times</h3>
+        <p>Três níveis: <b>Pacífico</b> (não atira, ótimo para treinar a mira), <b>Comum</b> e <b>Difícil</b>. Times de até 10 contra 10, com bots onde faltar gente.</p>
+      </div>
+    </article>
+  </div>
 
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
+  <h3 class="sub">Modos de jogo</h3>
+  <div class="modes">
+    <div class="mode"><h4>Eliminação</h4><p>Rounds sem renascer. Elimine o outro time ou vença no tempo. Os lados trocam no meio.</p></div>
+    <div class="mode"><h4>Mata-mata</h4><p>Cada um por si, até 20 jogadores. Quem chegar primeiro ao limite de abates vence.</p></div>
+    <div class="mode"><h4>Mata-mata em equipe</h4><p>Cada abate é um ponto para o time. Você renasce na base com 10 s de proteção.</p></div>
+    <div class="mode"><h4>Conquista</h4><p>Segure o ponto central: enquanto ele for do seu time, vocês ganham 1 ponto por segundo.</p></div>
+  </div>
+</section>
 
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
+<section id="mapas" class="block">
+  <h2><span>05</span> Mapas</h2>
+  <div class="maps">
+    <figure><img src="site/img/maps/porto.jpg" alt="" loading="lazy"><figcaption><b>Porto Ferrugem</b>Docas ao pôr do sol, com cargueiro e guindastes de 36 m.</figcaption></figure>
+    <figure><img src="site/img/maps/neon.jpg" alt="" loading="lazy"><figcaption><b>Distrito Neon</b>Telhados à noite. Caiu entre os prédios? Salve-se com o arpão.</figcaption></figure>
+    <figure><img src="site/img/maps/canion.jpg" alt="" loading="lazy"><figcaption><b>Cânion Sagrado</b>Templo no cânion, pirâmide em degraus e arco de pedra a 27 m.</figcaption></figure>
+    <figure><img src="site/img/maps/lapso.jpg" alt="" loading="lazy"><figcaption><b>Lapso Temporal</b>Ilhas flutuantes com gravidade própria diante de um buraco negro.</figcaption></figure>
+    <figure><img src="site/img/maps/posto.jpg" alt="" loading="lazy"><figcaption><b>Posto Miragem</b>Posto de estrada no deserto. Pequeno, com três rotas.</figcaption></figure>
+    <figure><img src="site/img/maps/mesa.jpg" alt="" loading="lazy"><figcaption><b>Mesa do Gigante</b>Você do tamanho de um polegar na escrivaninha de um gigante.</figcaption></figure>
+    <figure><img src="site/img/maps/vilarejo.jpg" alt="" loading="lazy"><figcaption><b>Vilarejo Muralha</b>Vila murada no alto do morro, com a torre do relógio no centro.</figcaption></figure>
+    <figure><img src="site/img/maps/observatorio.jpg" alt="" loading="lazy"><figcaption><b>Observatório Boreal</b>Topo de montanha nevada, com lago congelado quase sem atrito.</figcaption></figure>
+    <figure><img src="site/img/maps/fundicao.jpg" alt="" loading="lazy"><figcaption><b>Fundição Rubra</b>Galpão de fundição cortado por um canal de metal derretido.</figcaption></figure>
+  </div>
+</section>
 
+<section id="galeria" class="block">
+  <h2><span>06</span> Galeria</h2>
+  <div class="gallery">
+    <button type="button" class="shot big"><img src="site/img/lapso-selva.jpg" alt="Pirâmide na selva do Lapso Temporal com o buraco negro ao fundo" loading="lazy"></button>
+    <button type="button" class="shot"><img src="site/img/mesa.jpg" alt="Mesa do Gigante vista do alto" loading="lazy"></button>
+    <button type="button" class="shot"><img src="site/img/neon.jpg" alt="Prédios iluminados do Distrito Neon" loading="lazy"></button>
+    <button type="button" class="shot"><img src="site/img/porto.jpg" alt="Convés do cargueiro no Porto Ferrugem ao pôr do sol" loading="lazy"></button>
+    <button type="button" class="shot"><img src="site/img/vilarejo.jpg" alt="Rua do Vilarejo Muralha com a torre do relógio" loading="lazy"></button>
+    <button type="button" class="shot"><img src="site/img/vilarejo-alto.jpg" alt="Vilarejo Muralha visto de cima" loading="lazy"></button>
+  </div>
+</section>
 
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "960px";
-        canvas.style.height = "600px";
-      }
+<section id="ajuda" class="block">
+  <h2><span>07</span> Ajuda</h2>
+  <div class="faq">
+    <details>
+      <summary>Ficou travado em "carregando" ou a tela está preta</summary>
+      <p>Na primeira vez o jogo baixa cerca de 18 MB; em conexões lentas pode levar um minuto. Se não sair disso, recarregue com <kbd>Ctrl</kbd>+<kbd>F5</kbd> e confira se o navegador está atualizado e com a <b>aceleração de hardware</b> ligada (Configurações → Sistema).</p>
+    </details>
+    <details>
+      <summary>O mouse não mira / o cursor apareceu</summary>
+      <p>Clique dentro do jogo. O navegador solta o mouse sempre que você aperta <kbd>Esc</kbd> ou troca de janela.</p>
+    </details>
+    <details>
+      <summary>A partida travou para todo mundo</summary>
+      <p>Provavelmente quem criou a sala trocou de aba ou minimizou o navegador. O host precisa deixar a aba do jogo aberta e na frente. Com muitos bots, é melhor o host usar a versão para Windows.</p>
+    </details>
+    <details>
+      <summary>Está lento</summary>
+      <p>No menu, em <b>Gráficos</b>, escolha uma qualidade mais baixa. Feche outras abas pesadas. A versão para Windows roda bem mais rápido que a do navegador.</p>
+    </details>
+    <details>
+      <summary>Não aparece a versão nova do jogo</summary>
+      <p>O navegador guardou a versão antiga. Recarregue a página do jogo com <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</p>
+    </details>
+    <details>
+      <summary>Funciona no celular?</summary>
+      <p>Não. O jogo precisa de teclado e mouse.</p>
+    </details>
+    <details>
+      <summary>Meu nome, skins e configurações somem?</summary>
+      <p>Não. Ficam salvos neste navegador. Em outro navegador ou computador, você começa do zero.</p>
+    </details>
+  </div>
+</section>
 
-      document.querySelector("#unity-loading-bar").style.display = "block";
+<section class="final">
+  <img src="site/img/icon.png" alt="" width="72" height="72">
+  <h2>Bora jogar?</h2>
+  <a class="btn btn-big" href="jogar/">▶&nbsp; Jogar agora</a>
+</section>
 
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                document.querySelector("#unity-loading-bar").style.display = "none";
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
+</main>
 
-              }).catch((message) => {
-                alert(message);
-              });
-            };
+<footer>
+  <p>Grapple Strike · feito com Unity · logo, mapas, música e skins originais.</p>
+</footer>
 
-      document.body.appendChild(script);
+<dialog id="viewer" aria-label="Imagem ampliada">
+  <img alt="">
+  <button type="button" class="close" aria-label="Fechar">✕</button>
+</dialog>
 
-    </script>
-  </body>
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-copy'), old = b.textContent;
+      var done = function () { b.textContent = 'Copiado!'; setTimeout(function () { b.textContent = old; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
+    });
+  });
+  var viewer = document.getElementById('viewer'), vimg = viewer.querySelector('img');
+  document.querySelectorAll('.shot').forEach(function (s) {
+    s.addEventListener('click', function () { var i = s.querySelector('img'); vimg.src = i.src; vimg.alt = i.alt; viewer.showModal(); });
+  });
+  viewer.addEventListener('click', function () { viewer.close(); });
+</script>
+</body>
 </html>
