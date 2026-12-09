@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="1600,320">
+<!-- Crocodilo (shotgun): a crocodile whose jaws open at the muzzle (right) with big teeth; its armoured scaly back
+     runs along the rest of the gun, over murky swamp water. Original illustration. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1600" height="320"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1600, H = 320;
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const INK = '#0d140a';
+let bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2c3a1c'); bg.addColorStop(1, '#141c0c');
+g.fillStyle = bg; g.fillRect(0, 0, W, H);
+for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(160,190,110,${0.05 + rnd() * 0.08})`; g.lineWidth = 2; const x = rnd() * W, y = rnd() * H, w = 40 + rnd() * 120; g.beginPath(); g.ellipse(x, y, w, w * 0.12, 0, 0, 6.283); g.stroke(); }
+
+// body: from the left edge to the head at x~900
+const backY = x => 70 + Math.sin(x * 0.004) * 10 - (x > 760 ? (x - 760) * 0.05 : 0);
+const bellyY = x => 260 - Math.sin(x * 0.005 + 1) * 8;
+g.beginPath(); g.moveTo(-10, backY(0));
+for (let x = 0; x <= 960; x += 10) g.lineTo(x, backY(x));
+for (let x = 960; x >= 0; x -= 10) g.lineTo(x, bellyY(x));
+g.closePath();
+let body = g.createLinearGradient(0, 60, 0, 270); body.addColorStop(0, '#5f7a2e'); body.addColorStop(0.55, '#3d5520'); body.addColorStop(1, '#c9c08a');
+g.fillStyle = body; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke();
+// scale grid (scutes)
+g.save(); g.clip();
+for (let row = 0; row < 7; row++) {
+  const yy = 78 + row * 26, off = (row % 2) * 22;
+  for (let x = -20 + off; x < 980; x += 44) {
+    const y = yy + Math.sin(x * 0.004) * 10;
+    const belly = row >= 5;
+    g.fillStyle = belly ? '#d7cf9a' : (row < 2 ? '#4f6a24' : '#587530');
+    g.strokeStyle = 'rgba(13,20,10,0.8)'; g.lineWidth = 3;
+    g.beginPath(); g.roundRect(x, y, 40, 22, 7); g.fill(); g.stroke();
+    if (!belly) { g.fillStyle = 'rgba(200,220,140,0.25)'; g.beginPath(); g.ellipse(x + 14, y + 7, 9, 3.5, 0, 0, 6.283); g.fill(); }
+  }
+}
+g.restore();
+// dorsal ridges
+for (let x = 10; x < 900; x += 36) {
+  const y = backY(x);
+  g.fillStyle = '#2f4416'; g.strokeStyle = INK; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x - 14, y + 4); g.lineTo(x, y - 22); g.lineTo(x + 14, y + 4); g.closePath(); g.fill(); g.stroke();
+}
+
+// head: upper jaw (snout) going right, lower jaw dropped open
+const teeth = (x0, x1, yf, dir, n) => {
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), x = x0 + (x1 - x0) * t, y = yf(x), h = (26 + (i % 3 == 1 ? 18 : 0)) * (1 - t * 0.35);
+    g.fillStyle = '#fbf6e4'; g.strokeStyle = INK; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x - 9, y); g.quadraticCurveTo(x - 2, y + dir * h * 0.6, x + 2, y + dir * h); g.quadraticCurveTo(x + 4, y + dir * h * 0.5, x + 9, y); g.closePath(); g.fill(); g.stroke();
+  }
+};
+// mouth interior
+g.fillStyle = '#7a1e24'; g.beginPath(); g.moveTo(900, 140); g.lineTo(1580, 120); g.lineTo(1560, 300); g.lineTo(900, 210); g.closePath(); g.fill();
+let throat = g.createRadialGradient(930, 175, 0, 930, 175, 120); throat.addColorStop(0, '#1a0406'); throat.addColorStop(1, 'rgba(26,4,6,0)');
+g.fillStyle = throat; g.fillRect(820, 60, 240, 220);
+g.fillStyle = '#c0505a'; g.beginPath(); g.ellipse(1150, 230, 170, 26, 0.12, 0, 6.283); g.fill();   // tongue
+// lower jaw
+const lowY = x => 210 + (x - 900) * 0.11;
+g.beginPath(); g.moveTo(880, 200);
+for (let x = 900; x <= 1590; x += 10) g.lineTo(x, lowY(x));
+g.lineTo(1592, lowY(1590) + 22); g.quadraticCurveTo(1300, 300, 900, 280); g.closePath();
+let lj = g.createLinearGradient(0, 200, 0, 320); lj.addColorStop(0, '#5c7a2c'); lj.addColorStop(1, '#d0c690');
+g.fillStyle = lj; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke();
+teeth(940, 1570, lowY, -1, 15);
+// upper jaw
+const upY = x => 140 - (x - 900) * 0.03;
+g.beginPath(); g.moveTo(860, 60);
+g.bezierCurveTo(1000, 40, 1300, 70, 1560, 86); g.quadraticCurveTo(1600, 92, 1596, 120);
+for (let x = 1590; x >= 900; x -= 10) g.lineTo(x, upY(x));
+g.closePath();
+let uj = g.createLinearGradient(0, 40, 0, 150); uj.addColorStop(0, '#4c6622'); uj.addColorStop(1, '#7c9a3e');
+g.fillStyle = uj; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke();
+teeth(930, 1575, upY, 1, 16);
+// bumps on the snout, nostril
+for (let i = 0; i < 26; i++) { const x = 980 + rnd() * 560, y = 80 + rnd() * 40 - (x - 900) * 0.0; g.fillStyle = 'rgba(30,50,14,0.55)'; g.beginPath(); g.ellipse(x, y, 6 + rnd() * 6, 3 + rnd() * 2, 0, 0, 6.283); g.fill(); }
+g.fillStyle = INK; g.beginPath(); g.ellipse(1548, 92, 9, 5, 0.3, 0, 6.283); g.fill();
+// eye on a raised bump
+g.fillStyle = '#3c5419'; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.ellipse(960, 54, 46, 30, -0.1, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
+g.save(); g.shadowColor = '#ffd23a'; g.shadowBlur = 14;
+g.fillStyle = '#ffcf2a'; g.beginPath(); g.ellipse(962, 52, 22, 14, 0, 0, 6.283); g.fill(); g.restore();
+g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.ellipse(962, 52, 22, 14, 0, 0, 6.283); g.stroke();
+g.fillStyle = INK; g.beginPath(); g.ellipse(964, 52, 4, 13, 0, 0, 6.283); g.fill();
+g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(930, 36); g.quadraticCurveTo(965, 22, 1000, 40); g.stroke();
+// drips of water off the jaw
+for (let i = 0; i < 10; i++) { const x = 1000 + rnd() * 560; g.fillStyle = 'rgba(190,230,220,0.55)'; g.beginPath(); g.ellipse(x, lowY(x) + 40 + rnd() * 30, 3, 6, 0, 0, 6.283); g.fill(); }
+</script></body></html>

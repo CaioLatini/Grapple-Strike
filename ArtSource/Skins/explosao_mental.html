@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="1024,512">
+<!-- Explosão Mental (P9): a pop-art head in profile, facing the muzzle (right), whose skull bursts open into a comic
+     explosion of colour, brain bits, stars and spirals. Right of the picture = muzzle. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1024" height="512"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1024, H = 512;
+let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const CX = 420, CY = 150;   // where the burst comes from
+
+// sunburst rays
+g.fillStyle = '#2a1a6e'; g.fillRect(0, 0, W, H);
+for (let i = 0; i < 36; i++) {
+  const a0 = i / 36 * 6.283, a1 = (i + 0.5) / 36 * 6.283;
+  g.fillStyle = i % 2 ? '#4a2ab0' : '#3a2290';
+  g.beginPath(); g.moveTo(CX, CY); g.lineTo(CX + Math.cos(a0) * 1400, CY + Math.sin(a0) * 1400); g.lineTo(CX + Math.cos(a1) * 1400, CY + Math.sin(a1) * 1400); g.fill();
+}
+// halftone dots fading outwards
+for (let y = 0; y < H; y += 14) for (let x = (y / 14 % 2) * 7; x < W; x += 14) {
+  const d = Math.hypot(x - CX, y - CY), r = Math.max(0, 4.5 - d / 160);
+  if (r > 0.3) { g.fillStyle = 'rgba(255,90,200,0.55)'; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+}
+
+function star(x, y, rO, rI, n, rot) {
+  g.beginPath();
+  for (let i = 0; i < n * 2; i++) { const r = i % 2 ? rI : rO, a = rot + i * Math.PI / n; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+  g.closePath();
+}
+// the explosion: jagged layers
+const layers = [['#ff2a3a', 330, 190], ['#ff8a1a', 270, 150], ['#ffe23a', 200, 110], ['#fffbe0', 120, 60]];
+for (const [col, ro, ri] of layers) {
+  g.fillStyle = col; g.strokeStyle = '#120a2a'; g.lineWidth = 6;
+  g.beginPath();
+  const n = 18;
+  for (let i = 0; i < n * 2; i++) { const r = (i % 2 ? ri : ro) * (0.8 + rnd() * 0.35), a = -Math.PI + i * Math.PI / n * 0.5 - 0.2; g.lineTo(CX + Math.cos(a) * r * 1.35, CY + Math.sin(a) * r * 0.9); }
+  for (let i = 0; i < 6; i++) { const a = 0.4 + i * 0.35; g.lineTo(CX + Math.cos(a) * ri * 0.5, CY + 40 + Math.sin(a) * 20); }
+  g.closePath(); g.fill(); g.stroke();
+}
+// brain chunks flying out
+function brainBit(x, y, s, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.fillStyle = '#ff9ec4'; g.strokeStyle = '#120a2a'; g.lineWidth = 4;
+  g.beginPath();
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; const r = s * (0.8 + 0.25 * Math.sin(i * 2.3)); g.quadraticCurveTo(Math.cos(a - 0.35) * r * 1.3, Math.sin(a - 0.35) * r * 1.3 * 0.75, Math.cos(a) * r, Math.sin(a) * r * 0.75); }
+  g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = '#d0507e'; g.lineWidth = 3; g.beginPath();
+  g.moveTo(-s * 0.6, 0); g.bezierCurveTo(-s * 0.3, -s * 0.4, 0, s * 0.4, s * 0.3, -s * 0.1); g.moveTo(-s * 0.2, -s * 0.45); g.quadraticCurveTo(0, -s * 0.1, s * 0.4, -s * 0.4); g.stroke();
+  g.restore();
+}
+[[250, 70, 34, 0.3], [560, 50, 40, -0.4], [700, 150, 30, 0.9], [150, 160, 26, -1], [620, 260, 22, 0.2], [330, 25, 22, 1.4], [820, 60, 24, 0.6]].forEach(b => brainBit(...b));
+// stars, spirals, bolts
+const pops = ['#3af2ff', '#7dff4a', '#ffffff', '#ff4af0'];
+for (let i = 0; i < 16; i++) {
+  const a = rnd() * 6.283, d = 240 + rnd() * 360, x = CX + Math.cos(a) * d * 1.3, y = CY + Math.sin(a) * d * 0.55;
+  g.fillStyle = pops[i % 4]; g.strokeStyle = '#120a2a'; g.lineWidth = 4;
+  star(x, y, 18 + rnd() * 14, 8, 5, rnd()); g.fill(); g.stroke();
+}
+function spiral(x, y, r, col) {
+  g.strokeStyle = col; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath();
+  for (let i = 0; i <= 60; i++) { const t = i / 60, a = t * 13, rr = r * t; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  g.stroke();
+}
+spiral(880, 180, 50, '#3af2ff'); spiral(110, 60, 36, '#7dff4a'); spiral(760, 330, 34, '#ffe23a');
+function bolt(x, y, s, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.fillStyle = '#ffe23a'; g.strokeStyle = '#120a2a'; g.lineWidth = 4 / s;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(30, 0); g.lineTo(14, 34); g.lineTo(34, 34); g.lineTo(-6, 90); g.lineTo(6, 46); g.lineTo(-12, 46); g.closePath(); g.fill(); g.stroke(); g.restore();
+}
+bolt(640, 70, 0.9, 0.5); bolt(180, 250, 0.7, -0.6); bolt(960, 300, 0.8, 0.3);
+
+// the head in profile, facing right; the top of the skull is broken open
+const hx = 250, hy = 120;
+g.save(); g.translate(hx, hy);
+g.beginPath();
+g.moveTo(10, 400);
+g.bezierCurveTo(0, 330, -40, 250, 0, 180);
+g.lineTo(-10, 40);
+const cracks = [[30, 10], [60, 50], [95, 0], [130, 40], [160, -10], [195, 35], [230, 5], [262, 30]];
+for (const p of cracks) g.lineTo(p[0], p[1]);
+g.bezierCurveTo(300, 60, 305, 110, 318, 150);   // forehead to brow
+g.lineTo(352, 205);                              // nose
+g.lineTo(325, 222);
+g.bezierCurveTo(338, 235, 330, 242, 322, 246);   // upper lip
+g.bezierCurveTo(334, 256, 326, 266, 316, 268);   // lower lip
+g.bezierCurveTo(318, 292, 300, 306, 270, 306);   // chin
+g.bezierCurveTo(240, 310, 225, 330, 228, 400);   // throat
+g.closePath();
+let skin = g.createLinearGradient(0, 0, 330, 0); skin.addColorStop(0, '#1d2f8a'); skin.addColorStop(1, '#3e66ff');
+g.fillStyle = skin; g.fill(); g.lineWidth = 8; g.strokeStyle = '#120a2a'; g.stroke();
+// halftone shading on the face
+g.save(); g.clip(); g.fillStyle = 'rgba(120,200,255,0.5)';
+for (let y = 0; y < 420; y += 10) for (let x = 0; x < 360; x += 10) { const r = Math.max(0, (x - 120) / 70); if (r > 0.2) { g.beginPath(); g.arc(x + (y / 10 % 2) * 5, y, Math.min(r, 3.4), 0, 6.283); g.fill(); } }
+g.restore();
+// wide-open eye, eyebrow
+g.fillStyle = '#ffffff'; g.strokeStyle = '#120a2a'; g.lineWidth = 5;
+g.beginPath(); g.ellipse(282, 168, 22, 26, 0, 0, 6.283); g.fill(); g.stroke();
+g.fillStyle = '#120a2a'; g.beginPath(); g.arc(290, 170, 9, 0, 6.283); g.fill();
+g.fillStyle = '#fff'; g.beginPath(); g.arc(293, 166, 3, 0, 6.283); g.fill();
+g.lineWidth = 7; g.beginPath(); g.moveTo(256, 128); g.quadraticCurveTo(285, 112, 312, 132); g.stroke();
+// open mouth
+g.fillStyle = '#120a2a'; g.beginPath(); g.ellipse(318, 256, 9, 7, 0, 0, 6.283); g.fill();
+// ear
+g.strokeStyle = '#120a2a'; g.lineWidth = 6; g.beginPath(); g.moveTo(130, 190); g.bezierCurveTo(105, 170, 95, 230, 128, 240); g.stroke();
+g.restore();
+// comic word
+g.save(); g.translate(800, 440); g.rotate(-0.12);
+g.font = '900 96px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round';
+g.lineWidth = 18; g.strokeStyle = '#120a2a'; g.strokeText('BOOM!', 0, 0);
+let tg = g.createLinearGradient(0, -80, 0, 0); tg.addColorStop(0, '#fffbe0'); tg.addColorStop(1, '#ffb21a');
+g.fillStyle = tg; g.fillText('BOOM!', 0, 0); g.restore();
+</script></body></html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script id="gs-pointerlock-guard">
+  function gsLockNoise(r){ var s = String((r && (r.name + ' ' + r.message)) || r); return /pointer ?lock/i.test(s) || /WrongDocumentError/.test(s); }
+  window.addEventListener('unhandledrejection', function(e){ if (gsLockNoise(e.reason)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  window.addEventListener('error', function(e){ if (gsLockNoise(e.error || e.message)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogar · Grapple Strike</title>
+<meta property="og:title" content="Grapple Strike">
+<meta property="og:description" content="FPS rápido com arpão, bunny hop e red dot. Grátis, direto no navegador.">
+<meta property="og:image" content="https://caiolatini.github.io/grapple-strike/site/img/og.jpg">
+<link rel="icon" type="image/png" href="../site/img/icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1015; overflow: hidden; color: #e9ebf0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #14161c; border-bottom: 1px solid #262a34; z-index: 5; }
+  #bar a, #bar button { color: #c9cdd6; text-decoration: none; font: 600 14px "Segoe UI", system-ui, sans-serif; background: none; border: 0; cursor: pointer; padding: 6px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; }
+  #bar a:hover, #bar button:hover { background: rgba(255,255,255,.08); color: #fff; }
+  #bar .brand { color: #fff; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
+  #bar .brand img { width: 24px; height: 24px; border-radius: 6px; }
+  #bar .tip { margin-left: auto; color: #8a91a1; font-size: 13px; }
+  #bar .full { background: #ff7a1a; color: #1a0d02; }
+  #bar .full:hover { background: #ff9a47; color: #1a0d02; }
+  kbd { display: inline-block; padding: 0 6px; border-radius: 5px; background: #2a2f3a; border: 1px solid #3c4352; border-bottom-width: 2px; color: #fff; font: 700 12px/1.5 "Segoe UI", sans-serif; }
+  #wrap { position: fixed; top: 44px; left: 0; right: 0; bottom: 0; }
+  #unity-canvas { width: 100%; height: 100%; display: block; background: #0e1015; outline: none; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: radial-gradient(ellipse at center, #1d212b 0%, #0e1015 70%); }
+  #loading .emblem { position: relative; width: 120px; height: 120px; margin: 0 auto 16px; }
+  #loading .emblem img { position: absolute; inset: 0; width: 100%; }
+  #loading .ring { animation: spin 2.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading .word { width: min(460px, 80vw); margin: 0 auto 26px; display: block; }
+  #track { width: min(420px, 76vw); height: 10px; margin: 0 auto; border-radius: 6px; background: #252a35; overflow: hidden; }
+  #fill { width: 0; height: 100%; background: linear-gradient(90deg, #ff9a47, #ff7a1a); border-radius: 6px; transition: width .2s; }
+  #pct { margin-top: 10px; color: #8a91a1; font-size: 13px; }
+  #hint { margin-top: 26px; min-height: 46px; color: #c9cdd6; max-width: 480px; padding: 0 20px; }
+  #hint b { color: #ff9a47; }
+  #warning { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 6; max-width: 90%; }
+  #warning div { padding: 10px 16px; border-radius: 10px; margin-bottom: 8px; background: #3a2f12; border: 1px solid #a5822a; color: #ffe7a6; }
+  #warning div.error { background: #3d1614; border-color: #c4473d; color: #ffd2cc; }
+  #mobile { display: none; position: absolute; inset: 0; z-index: 7; background: rgba(14,16,21,.96); place-items: center; text-align: center; padding: 24px; }
+  #mobile button { margin-top: 16px; background: #ff7a1a; color: #1a0d02; border: 0; border-radius: 10px; padding: 12px 22px; font-weight: 800; }
+  @media (max-width: 760px) { #bar .tip { display: none; } }
+</style>
+</head>
+<body>
+  <div id="bar">
+    <a href="../" title="Voltar para a página inicial">← Início</a>
+    <a class="brand" href="../"><img src="../site/img/icon.png" alt="">Grapple Strike</a>
+    <span class="tip">Clica no jogo pra mirar · <kbd>Esc</kbd> solta o mouse</span>
+    <a href="../#controles" target="_blank" rel="noopener">Controles</a>
+    <a href="https://github.com/CaioLatini/grapple-strike/releases/latest/download/GrappleStrike-Win64.zip"><svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Versão de PC</a>
+    <button class="full" id="fullscreen" type="button">⛶ Tela cheia</button>
+  </div>
+  <div id="wrap">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <div>
+        <div class="emblem"><img class="ring" src="../site/img/emblem_ring.png" alt=""><img src="../site/img/emblem_hook.png" alt=""></div>
+        <img class="word" src="../site/img/wordmark.png" alt="Grapple Strike">
+        <div id="track"><div id="fill"></div></div>
+        <div id="pct">Carregando… 0%</div>
+        <div id="hint"></div>
+      </div>
+    </div>
+    <div id="warning"></div>
+    <div id="mobile"><div><h2>Isso aqui é de PC</h2><p>No celular não dá pra jogar.</p><button type="button" onclick="this.closest('#mobile').style.display='none'">Abrir mesmo assim</button></div></div>
+  </div>
+<script>
+  var tips = [
+    'Segura <b>X</b> pro arpão.',
+    'Segura <b>Espaço</b> pra pular sem parar.',
+    'Pra jogar com a galera: <b>HOSPEDAR</b> e manda o código.',
+    'Hospedando? Não sai desta aba.',
+    'Morreu? <b>F</b> mostra como foi. <b>E</b> assume um bot do time.',
+    '<b>Q</b> e <b>E</b> pra espiar na quina.',
+    'Skins no <b>ARSENAL</b>.',
+    'A versão de PC roda bem mais liso.'
+  ];
+  var hint = document.getElementById('hint'), ti = Math.floor(Math.random() * tips.length);
+  function nextTip() { hint.innerHTML = tips[ti % tips.length]; ti++; }
+  nextTip(); var tipTimer = setInterval(nextTip, 4500);
+
+  function unityShowBanner(msg, type) {
+    var box = document.getElementById('warning'), div = document.createElement('div');
+    div.innerHTML = msg; if (type == 'error') div.className = 'error';
+    box.appendChild(div);
+    if (type != 'error') setTimeout(function () { box.removeChild(div); }, 5000);
+  }
+
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) document.getElementById('mobile').style.display = 'grid';
+
+  var canvas = document.getElementById('unity-canvas');
+  var buildUrl = 'Build';
+  var config = {
+    arguments: [],
+    dataUrl: buildUrl + '/WebGL.data.unityweb',
+    frameworkUrl: buildUrl + '/WebGL.framework.js.unityweb',
+    codeUrl: buildUrl + '/WebGL.wasm.unityweb',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'GrappleStrike',
+    productName: 'Grapple Strike',
+    productVersion: '1.0',
+    showBanner: unityShowBanner,
+    // full window: cap the pixel ratio so high-DPI screens don't render 4x the pixels
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25)
+  };
+
+  var fill = document.getElementById('fill'), pct = document.getElementById('pct');
+  var script = document.createElement('script');
+  script.src = buildUrl + '/WebGL.loader.js';
+  script.onload = function () {
+    createUnityInstance(canvas, config, function (p) {
+      fill.style.width = (100 * p) + '%';
+      pct.textContent = p < 0.9 ? 'Carregando… ' + Math.round(100 * p) + '%' : 'Quase lá…';
+    }).then(function (unity) {
+      clearInterval(tipTimer);
+      document.getElementById('loading').style.display = 'none';
+      canvas.focus();
+      document.getElementById('fullscreen').onclick = function () { unity.SetFullscreen(1); };
+    }).catch(function (message) {
+      unityShowBanner('Não foi possível abrir o jogo: ' + message + '<br>Tente recarregar com Ctrl+F5 ou usar o Chrome/Edge atualizado.', 'error');
+    });
+  };
+  script.onerror = function () { unityShowBanner('Falha ao baixar o jogo. Confira a conexão e recarregue a página.', 'error'); };
+  document.body.appendChild(script);
+  document.getElementById('fullscreen').onclick = function () { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); };
+</script>
+</body>
+</html>

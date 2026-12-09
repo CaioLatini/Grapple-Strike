@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="1536,512">
+<!-- Carmesim (P9, M60): a young woman in profile, eyes closed, facing the back of the weapon (left), her very long
+     crimson hair streaming in the wind toward the muzzle (right) across the whole side. Original illustration. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1536" height="512"></canvas>
+<script>
+const c = document.getElementById('c'), W = 1536, H = 512;
+let g = c.getContext('2d');
+// the head is drawn small and high, so it sits on the slide of a pistol and stays in view on long guns
+const S = 0.55, FX = 520, FY = 24, L = (x, y) => [FX + x * S, FY + y * S];
+let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+let bg = g.createLinearGradient(0, 0, W, 0);
+bg.addColorStop(0, '#1b1030'); bg.addColorStop(0.35, '#3a1a4a'); bg.addColorStop(1, '#120a1e');
+g.fillStyle = bg; g.fillRect(0, 0, W, H);
+// a big pale moon behind the head
+let moon = g.createRadialGradient(FX + 60 * S, FY + 180 * S, 20, FX + 60 * S, FY + 180 * S, 200);
+moon.addColorStop(0, 'rgba(255,236,226,0.95)'); moon.addColorStop(0.55, 'rgba(255,200,200,0.55)'); moon.addColorStop(1, 'rgba(255,160,180,0)');
+g.fillStyle = moon; g.beginPath(); g.arc(FX + 60 * S, FY + 180 * S, 200, 0, 6.283); g.fill();
+// tiny stars
+for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,230,240,${rnd() * 0.7})`; g.fillRect(rnd() * W, rnd() * H, 1.6, 1.6); }
+
+// --- hair behind the head: long locks flowing right ---
+const crimson = ['#4a0010', '#7a0418', '#a80c24', '#cf1a30', '#e8344a'];
+function lock(y0, x0, spread, thick, phase, col, alpha) {
+  // a ribbon from the head (x0,y0) to the right edge, waving
+  const top = [], bot = [];
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, x = x0 + t * (W - x0 + 80);
+    const wave = Math.sin(t * 7 + phase) * 26 * t + Math.sin(t * 3.1 + phase * 0.7) * 18 * t;
+    const y = y0 + spread * Math.pow(t, spread > 100 ? 0.75 : 2) + wave;
+    const th = thick * (1 - t * 0.55) * (0.85 + 0.15 * Math.sin(t * 11 + phase));
+    top.push([x, y - th / 2]); bot.push([x, y + th / 2]);
+  }
+  g.globalAlpha = alpha; g.fillStyle = col; g.beginPath();
+  g.moveTo(top[0][0], top[0][1]);
+  for (const p of top) g.lineTo(p[0], p[1]);
+  for (let i = bot.length - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]);
+  g.closePath(); g.fill(); g.globalAlpha = 1;
+}
+for (let k = 0; k < 26; k++) {
+  const y0 = FY + (90 + rnd() * 170) * S, droop = k % 3 == 0 ? 160 + rnd() * 300 : (rnd() - 0.5) * 220;
+  lock(y0, FX + (230 + rnd() * 60) * S, droop, (30 + rnd() * 50) * 0.75, rnd() * 6, crimson[k % 5], 0.85);
+}
+// fine strands with highlights
+g.lineCap = 'round';
+for (let k = 0; k < 110; k++) {
+  const y0 = FY + (80 + rnd() * 190) * S, x0 = FX + (210 + rnd() * 60) * S, ph = rnd() * 6, spread = k % 3 == 0 ? 160 + rnd() * 300 : (rnd() - 0.5) * 240;
+  g.strokeStyle = k % 4 == 0 ? 'rgba(255,140,150,0.55)' : k % 3 == 0 ? 'rgba(60,0,10,0.6)' : 'rgba(230,40,60,0.6)';
+  g.lineWidth = 1 + rnd() * 2.2; g.beginPath();
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, x = x0 + t * (W - x0 + 80);
+    const y = y0 + spread * Math.pow(t, spread > 100 ? 0.75 : 2) + Math.sin(t * 7 + ph) * 26 * t + Math.sin(t * 3.1 + ph * 0.7) * 18 * t;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.stroke();
+}
+
+// --- face in profile, facing left ---
+g.save(); g.translate(FX, FY); g.scale(S, S);
+g.beginPath();
+g.moveTo(140, 40);                                  // top of head (under the hair)
+g.bezierCurveTo(80, 30, 40, 60, 30, 120);           // forehead
+g.bezierCurveTo(26, 140, 22, 150, 20, 160);         // brow
+g.bezierCurveTo(10, 180, -2, 196, -6, 206);         // nose bridge to tip
+g.bezierCurveTo(0, 214, 12, 214, 16, 218);          // under the nose
+g.bezierCurveTo(10, 226, 8, 232, 12, 236);          // upper lip
+g.bezierCurveTo(18, 238, 18, 240, 14, 244);
+g.bezierCurveTo(8, 250, 10, 256, 18, 258);          // lower lip
+g.bezierCurveTo(20, 270, 24, 286, 44, 296);         // chin
+g.bezierCurveTo(80, 312, 110, 300, 130, 290);       // jaw
+g.lineTo(150, 400); g.lineTo(230, 400); g.lineTo(210, 60);   // neck and back (hidden by hair)
+g.closePath();
+let skin = g.createLinearGradient(0, 0, 200, 0); skin.addColorStop(0, '#ffe6dc'); skin.addColorStop(1, '#e8b4a8');
+g.fillStyle = skin; g.fill(); g.strokeStyle = '#5a1a28'; g.lineWidth = 3; g.stroke();
+// blush
+let bl = g.createRadialGradient(70, 230, 0, 70, 230, 34); bl.addColorStop(0, 'rgba(255,110,130,0.45)'); bl.addColorStop(1, 'rgba(255,110,130,0)');
+g.fillStyle = bl; g.beginPath(); g.arc(70, 230, 34, 0, 6.283); g.fill();
+// closed eye with long lashes
+g.strokeStyle = '#3a0a18'; g.lineWidth = 3.5; g.lineCap = 'round';
+g.beginPath(); g.moveTo(40, 174); g.quadraticCurveTo(58, 186, 80, 178); g.stroke();
+for (let i = 0; i < 5; i++) { const x = 44 + i * 8; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 179 + Math.sin(i) * 2); g.lineTo(x - 7 - i, 192 + i * 0.6); g.stroke(); }
+// brow
+g.lineWidth = 3; g.beginPath(); g.moveTo(34, 150); g.quadraticCurveTo(60, 140, 88, 150); g.stroke();
+// lips
+g.fillStyle = '#c4122e'; g.beginPath(); g.moveTo(12, 236); g.bezierCurveTo(18, 238, 18, 240, 14, 244); g.bezierCurveTo(8, 250, 10, 256, 18, 258); g.lineTo(30, 248); g.closePath(); g.fill();
+g.restore();
+
+// hair on top of the head: a crimson crown that sweeps back into the flowing locks (drawn apart, then faded on its
+// back edge so it melts into the locks)
+const mainG = g, off = document.createElement('canvas'); off.width = W; off.height = H; g = off.getContext('2d');
+g.save(); g.translate(FX, FY); g.scale(S, S);
+let hg = g.createLinearGradient(0, 0, 0, 300); hg.addColorStop(0, '#e8344a'); hg.addColorStop(0.5, '#a80c24'); hg.addColorStop(1, '#5a0012');
+g.fillStyle = hg;
+g.beginPath();
+g.moveTo(20, 150);
+g.bezierCurveTo(10, 60, 80, 0, 170, 4);
+g.bezierCurveTo(260, 8, 360, 60, 460, 110);
+g.bezierCurveTo(470, 170, 480, 240, 470, 290);
+g.bezierCurveTo(360, 300, 230, 320, 150, 380);
+g.bezierCurveTo(170, 300, 150, 230, 120, 190);
+g.bezierCurveTo(90, 150, 60, 130, 40, 150);
+g.closePath(); g.fill();
+// bangs falling over the brow
+g.beginPath(); g.moveTo(28, 120); g.bezierCurveTo(40, 80, 90, 60, 130, 70); g.bezierCurveTo(100, 100, 70, 130, 46, 164); g.closePath(); g.fill();
+// strand lines on the crown
+g.strokeStyle = 'rgba(255,150,160,0.55)'; g.lineWidth = 2;
+for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo(40 + i * 6, 110 - i * 2); g.bezierCurveTo(120 + i * 6, 20 + i * 3, 240, 40 + i * 6, 320, 120 + i * 10); g.stroke(); }
+// a small gold hair pin with a flower
+g.fillStyle = '#ffd36a'; g.beginPath(); g.arc(150, 70, 10, 0, 6.283); g.fill();
+for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.fillStyle = '#fff2f4'; g.beginPath(); g.ellipse(150 + Math.cos(a) * 14, 70 + Math.sin(a) * 14, 9, 6, a, 0, 6.283); g.fill(); }
+g.fillStyle = '#ffd36a'; g.beginPath(); g.arc(150, 70, 6, 0, 6.283); g.fill();
+g.restore();
+
+g.globalCompositeOperation = 'destination-in';
+let fade = g.createLinearGradient(FX + 270 * S, 0, FX + 470 * S, 0); fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+g.fillStyle = fade; g.fillRect(0, 0, W, H);
+g = mainG; g.drawImage(off, 0, 0);
+// strands over the crown that carry on into the flowing locks, so the two read as one mass of hair
+g.lineCap = 'round';
+for (let k = 0; k < 70; k++) {
+  const y0 = FY + (60 + rnd() * 200) * S, x0 = FX + (190 + rnd() * 120) * S, ph = rnd() * 6, spread = k % 3 == 0 ? 160 + rnd() * 300 : (rnd() - 0.5) * 220;
+  const rgb = k % 3 == 0 ? [255, 140, 150, 0.5] : k % 2 ? [90, 0, 16, 0.55] : [220, 30, 52, 0.7];
+  const sg = g.createLinearGradient(x0, 0, x0 + 100, 0);
+  sg.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`); sg.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${rgb[3]})`);
+  g.strokeStyle = sg;
+  g.lineWidth = 1.5 + rnd() * 3; g.beginPath();
+  for (let i = 0; i <= 50; i++) {
+    const t = i / 50, x = x0 + t * (W - x0 + 80), f = Math.min(1, t * 4);
+    const y = y0 + spread * Math.pow(t, spread > 100 ? 0.75 : 2) + Math.sin(t * 7 + ph) * 26 * t + Math.sin(t * 3.1 + ph * 0.7) * 18 * t;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.stroke();
+}
+// petals drifting with the wind
+for (let i = 0; i < 40; i++) {
+  const x = 420 + rnd() * (W - 420), y = rnd() * H, s = 5 + rnd() * 6;
+  g.save(); g.translate(x, y); g.rotate(rnd() * 6.283); g.fillStyle = `rgba(255,${190 + rnd() * 50 | 0},210,0.8)`;
+  g.beginPath(); g.ellipse(0, 0, s, s * 0.5, 0, 0, 6.283); g.fill(); g.restore();
+}
+</script></body></html>

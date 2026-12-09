@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="1024,128">
+<!-- Víbora Neon (katana blade, mapped by the blade's UVs): left = collar, right = point; top = spine, bottom = edge.
+     Black lacquered steel, a serrated neon-green edge, a glowing wavy temper line and thin circuit veins. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1024" height="128"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1024, H = 128;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let bg = g.createLinearGradient(0, 0, 0, H);
+bg.addColorStop(0, '#1a1f1c'); bg.addColorStop(0.45, '#070908'); bg.addColorStop(1, '#0c1410');
+g.fillStyle = bg; g.fillRect(0, 0, W, H);
+// brushed grain
+for (let i = 0; i < 260; i++) { g.strokeStyle = `rgba(255,255,255,${rnd() * 0.035})`; g.lineWidth = 1; const y = rnd() * H; g.beginPath(); g.moveTo(rnd() * W, y); g.lineTo(rnd() * W, y); g.stroke(); }
+// spine line
+g.fillStyle = '#2b332e'; g.fillRect(0, 0, W, 5);
+g.fillStyle = 'rgba(120,255,150,0.6)'; g.fillRect(0, 5, W, 1.5);
+
+const NEON = '#39ff6a';
+// circuit veins in the flat
+g.save(); g.strokeStyle = 'rgba(57,255,106,0.55)'; g.shadowColor = NEON; g.shadowBlur = 6; g.lineWidth = 1.6;
+for (let k = 0; k < 9; k++) {
+  let x = 40 + k * 108 + rnd() * 30, y = 18 + rnd() * 20;
+  g.beginPath(); g.moveTo(x, y);
+  for (let s = 0; s < 4; s++) { const nx = x + 20 + rnd() * 40; g.lineTo(nx, y); x = nx; if (rnd() < 0.6) { const ny = Math.min(56, Math.max(14, y + (rnd() < 0.5 ? -1 : 1) * 12)); g.lineTo(x + 10, ny); x += 10; y = ny; } }
+  g.stroke(); g.fillStyle = NEON; g.beginPath(); g.arc(x, y, 2.6, 0, 6.283); g.fill();
+}
+g.restore();
+// temper line (hamon): soft glowing wave
+g.save(); g.shadowColor = NEON; g.shadowBlur = 14;
+let hg = g.createLinearGradient(0, 60, 0, 100); hg.addColorStop(0, 'rgba(57,255,106,0)'); hg.addColorStop(1, 'rgba(57,255,106,0.35)');
+g.fillStyle = hg; g.beginPath(); g.moveTo(0, H);
+for (let x = 0; x <= W; x += 4) g.lineTo(x, 74 + Math.sin(x * 0.045) * 5 + Math.sin(x * 0.013) * 4);
+g.lineTo(W, H); g.fill();
+g.strokeStyle = 'rgba(160,255,180,0.85)'; g.lineWidth = 2; g.beginPath();
+for (let x = 0; x <= W; x += 4) { const y = 74 + Math.sin(x * 0.045) * 5 + Math.sin(x * 0.013) * 4; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+g.stroke(); g.restore();
+// serrated neon edge: saw teeth whose tips point to the edge
+g.save(); g.shadowColor = NEON; g.shadowBlur = 18;
+let eg = g.createLinearGradient(0, 96, 0, H); eg.addColorStop(0, '#0e6b2a'); eg.addColorStop(0.5, NEON); eg.addColorStop(1, '#eaffef');
+g.fillStyle = eg; g.beginPath(); g.moveTo(0, H);
+const tooth = 26;
+for (let x = 0; x <= W; x += tooth) { g.lineTo(x, 100); g.lineTo(x + tooth * 0.75, H - 4); g.lineTo(x + tooth, 100); }
+g.lineTo(W, H); g.closePath(); g.fill();
+g.restore();
+g.fillStyle = '#f0fff4'; g.fillRect(0, H - 3, W, 3);
+// near the point the glow gets hotter
+let tipG = g.createLinearGradient(W - 160, 0, W, 0); tipG.addColorStop(0, 'rgba(57,255,106,0)'); tipG.addColorStop(1, 'rgba(160,255,190,0.55)');
+g.fillStyle = tipG; g.fillRect(W - 160, 0, 160, H);
+</script></body></html>

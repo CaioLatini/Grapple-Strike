@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="2048,480">
+<!-- Dragão de Fogo (M60, Lança): an eastern-style long dragon in red and gold, its scaled body winding along the
+     weapon through swirling clouds, head at the muzzle (right) breathing fire. Original illustration. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="2048" height="480"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 2048, H = 480;
+let seed = 17; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const INK = '#1a0604';
+let bg = g.createLinearGradient(0, 0, W, 0); bg.addColorStop(0, '#120406'); bg.addColorStop(0.6, '#2a0808'); bg.addColorStop(1, '#3a0e04');
+g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+// swirling gold-outlined clouds
+function cloud(x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = 'rgba(80,20,20,0.85)'; g.strokeStyle = 'rgba(230,170,60,0.75)'; g.lineWidth = 3 / s;
+  g.beginPath(); g.moveTo(-90, 20); g.bezierCurveTo(-100, -20, -50, -30, -40, -10); g.bezierCurveTo(-40, -50, 20, -50, 20, -15); g.bezierCurveTo(40, -40, 90, -20, 80, 20); g.closePath(); g.fill(); g.stroke();
+  for (const [cx, cy, r] of [[-60, 4, 14], [-6, -14, 16], [50, 2, 13]]) { g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * 9, rr = r * (1 - t); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.stroke(); }
+  g.restore();
+}
+for (let i = 0; i < 14; i++) cloud(rnd() * W, rnd() * H, 0.8 + rnd() * 0.9);
+
+// the body: a spine curve along x with sinuous y
+const P = [];
+for (let i = 0; i <= 220; i++) { const t = i / 220, x = -60 + t * 1720; P.push([x, 250 + Math.sin(t * 9.5 + 0.5) * 110 * (0.5 + 0.5 * t) + Math.sin(t * 3) * 30]); }
+const width = t => 26 + 50 * Math.min(1, t * 2.2) - 10 * Math.max(0, t - 0.85) * 6;
+function tangent(i) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; return Math.atan2(b[1] - a[1], b[0] - a[0]); }
+// dorsal fins (behind)
+for (let i = 4; i < P.length - 4; i += 4) {
+  const t = i / 220, [x, y] = P[i], a = tangent(i), w = width(t);
+  const nx = Math.cos(a - 1.57), ny = Math.sin(a - 1.57);
+  g.fillStyle = '#e8a020'; g.strokeStyle = INK; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(x + nx * w * 0.8 - Math.cos(a) * 10, y + ny * w * 0.8 - Math.sin(a) * 10);
+  g.lineTo(x + nx * (w + 34) - Math.cos(a) * 14, y + ny * (w + 34) - Math.sin(a) * 14);
+  g.lineTo(x + nx * w * 0.8 + Math.cos(a) * 10, y + ny * w * 0.8 + Math.sin(a) * 10); g.closePath(); g.fill(); g.stroke();
+}
+// body outline as a polygon of both sides
+const left = [], right = [];
+P.forEach((p, i) => { const a = tangent(i), w = width(i / 220), nx = Math.cos(a - 1.57), ny = Math.sin(a - 1.57); left.push([p[0] + nx * w, p[1] + ny * w]); right.push([p[0] - nx * w, p[1] - ny * w]); });
+g.beginPath(); left.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); for (let i = right.length - 1; i >= 0; i--) g.lineTo(...right[i]); g.closePath();
+let bodyG = g.createLinearGradient(0, 120, 0, 380); bodyG.addColorStop(0, '#d8261a'); bodyG.addColorStop(1, '#7a0c08');
+g.fillStyle = bodyG; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke();
+// scales: arcs stamped along the body in rows
+g.save(); g.clip();
+for (let i = 2; i < P.length; i += 2) {
+  const t = i / 220, [x, y] = P[i], a = tangent(i), w = width(t);
+  for (let r = -2; r <= 1; r++) {
+    const off = (r + 0.5 + (i % 4 ? 0.5 : 0)) * w * 0.42;
+    const sx = x + Math.cos(a - 1.57) * off, sy = y + Math.sin(a - 1.57) * off;
+    g.save(); g.translate(sx, sy); g.rotate(a);
+    g.fillStyle = r < 0 ? 'rgba(255,90,50,0.35)' : 'rgba(120,0,0,0.25)';
+    g.strokeStyle = 'rgba(255,200,90,0.55)'; g.lineWidth = 1.6;
+    g.beginPath(); g.arc(0, 0, w * 0.24, -1.57, 1.57); g.fill(); g.stroke(); g.restore();
+  }
+}
+g.restore();
+// pale-gold belly plates along one side
+for (let i = 3; i < P.length - 2; i += 3) {
+  const t = i / 220, [x, y] = P[i], a = tangent(i), w = width(t);
+  const bx = x - Math.cos(a - 1.57) * w * 0.72, by = y - Math.sin(a - 1.57) * w * 0.72;
+  g.save(); g.translate(bx, by); g.rotate(a); g.fillStyle = '#f0c15a'; g.strokeStyle = INK; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(-w * 0.12, -w * 0.22, w * 0.24, w * 0.34, 4); g.fill(); g.stroke(); g.restore();
+}
+// claws (two legs)
+function leg(i, side) {
+  const [x, y] = P[i], a = tangent(i), w = width(i / 220);
+  const bx = x - Math.cos(a - 1.57) * w * side, by = y - Math.sin(a - 1.57) * w * side;
+  const ex = bx + Math.cos(a + 1.57 * side) * 60 + Math.cos(a) * 30, ey = by + Math.sin(a + 1.57 * side) * 60 + Math.sin(a) * 30;
+  g.strokeStyle = INK; g.lineWidth = 22; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx, by); g.lineTo(ex, ey); g.stroke();
+  g.strokeStyle = '#c41e14'; g.lineWidth = 15; g.stroke();
+  for (let k = -1; k <= 1; k++) { const ca = a + k * 0.5 + 0.3; g.strokeStyle = '#f6e4b0'; g.lineWidth = 5; g.beginPath(); g.moveTo(ex, ey); g.quadraticCurveTo(ex + Math.cos(ca) * 22, ey + Math.sin(ca) * 22, ex + Math.cos(ca + 0.6) * 30, ey + Math.sin(ca + 0.6) * 30); g.stroke(); }
+}
+leg(60, 1); leg(140, 1);
+
+// the head at the end of the body, facing right
+const [hx, hy] = P[P.length - 1];
+g.save(); g.translate(hx + 10, hy);
+// mane
+g.fillStyle = '#f0a020'; g.strokeStyle = INK; g.lineWidth = 3;
+for (let k = 0; k < 9; k++) { const a = 2.0 + k * 0.28; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(Math.cos(a) * 90, Math.sin(a) * 90 - 20, Math.cos(a) * 130 - 30, Math.sin(a) * 120); g.quadraticCurveTo(Math.cos(a + 0.15) * 70, Math.sin(a + 0.15) * 70, 10, 10); g.fill(); g.stroke(); }
+// horns
+g.fillStyle = '#f6e4b0';
+g.beginPath(); g.moveTo(20, -50); g.quadraticCurveTo(-30, -110, -100, -120); g.quadraticCurveTo(-30, -90, 0, -36); g.closePath(); g.fill(); g.stroke();
+// upper head/snout
+let hg = g.createLinearGradient(0, -70, 0, 40); hg.addColorStop(0, '#e83020'); hg.addColorStop(1, '#8a0e08');
+g.fillStyle = hg; g.lineWidth = 5;
+g.beginPath(); g.moveTo(-30, -40); g.bezierCurveTo(30, -80, 110, -60, 170, -34); g.quadraticCurveTo(196, -22, 190, -4); g.lineTo(80, 4); g.bezierCurveTo(40, 10, 0, 30, -30, 30); g.closePath(); g.fill(); g.stroke();
+// lower jaw (open)
+g.beginPath(); g.moveTo(-10, 20); g.bezierCurveTo(40, 30, 110, 40, 170, 64); g.quadraticCurveTo(160, 80, 130, 78); g.bezierCurveTo(70, 70, 20, 60, -20, 46); g.closePath(); g.fill(); g.stroke();
+// teeth
+g.fillStyle = '#fffbe8'; g.lineWidth = 2;
+for (let k = 0; k < 6; k++) { const x = 70 + k * 18; g.beginPath(); g.moveTo(x, 4 - k * 0.5); g.lineTo(x + 6, 18); g.lineTo(x + 12, 3 - k * 0.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x, 44 + k * 4); g.lineTo(x + 6, 30 + k * 4); g.lineTo(x + 12, 46 + k * 4); g.fill(); g.stroke(); }
+// eye, brow, nostril, whiskers
+g.save(); g.shadowColor = '#ffe24a'; g.shadowBlur = 16; g.fillStyle = '#ffe24a'; g.beginPath(); g.ellipse(50, -36, 16, 10, -0.2, 0, 6.283); g.fill(); g.restore();
+g.fillStyle = INK; g.beginPath(); g.ellipse(53, -36, 3.5, 9, 0, 0, 6.283); g.fill();
+g.strokeStyle = '#f0a020'; g.lineWidth = 6; g.beginPath(); g.moveTo(20, -54); g.quadraticCurveTo(54, -70, 86, -50); g.stroke();
+g.fillStyle = INK; g.beginPath(); g.ellipse(172, -28, 6, 4, 0.3, 0, 6.283); g.fill();
+g.strokeStyle = '#f6c060'; g.lineWidth = 3.5; g.lineCap = 'round';
+g.beginPath(); g.moveTo(165, -26); g.bezierCurveTo(200, -80, 120, -130, 60, -150); g.stroke();
+g.beginPath(); g.moveTo(150, 70); g.bezierCurveTo(190, 130, 100, 170, 30, 160); g.stroke();
+g.restore();
+
+// fire breath from the mouth to the right edge
+const mx = hx + 190, my = hy + 30;
+function flames(col, spread, len, n, blend) {
+  g.save(); g.globalCompositeOperation = blend || 'source-over'; g.fillStyle = col;
+  for (let i = 0; i < n; i++) {
+    const L = len * (0.6 + rnd() * 0.5), a = (rnd() - 0.5) * spread, w = 16 + rnd() * 30;
+    const ex = mx + Math.cos(a) * L, ey = my + Math.sin(a) * L;
+    g.beginPath(); g.moveTo(mx, my - w * 0.3);
+    g.quadraticCurveTo((mx + ex) / 2, my + Math.sin(a) * L * 0.5 - w, ex, ey);
+    g.quadraticCurveTo((mx + ex) / 2, my + Math.sin(a) * L * 0.5 + w, mx, my + w * 0.3); g.fill();
+  }
+  g.restore();
+}
+flames('#c42a0a', 0.9, 260, 30); flames('#ff7a12', 0.6, 220, 34); flames('rgba(255,210,80,0.9)', 0.4, 180, 30, 'lighter'); flames('rgba(255,255,230,0.85)', 0.2, 120, 20, 'lighter');
+for (let i = 0; i < 80; i++) { const x = mx + rnd() * 300, y = my + (rnd() - 0.5) * 260; g.fillStyle = `rgba(255,${180 + rnd() * 70 | 0},90,${0.4 + rnd() * 0.6})`; g.beginPath(); g.arc(x, y, 1 + rnd() * 2.5, 0, 6.283); g.fill(); }
+</script></body></html>

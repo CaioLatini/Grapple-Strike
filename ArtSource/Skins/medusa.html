@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="1280,512">
+<!-- Medusa (P67): a gorgon mask in bronze and jade whose snake hair coils out across the side of the pistol, eyes
+     glowing, on dark marble framed by gold Greek-key bands. Original illustration. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1280" height="512"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1280, H = 512;
+let seed = 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const FX = 640, FY = 262;
+
+// dark green-black marble with pale veins
+let bg = g.createRadialGradient(FX, FY, 40, FX, FY, 760); bg.addColorStop(0, '#16302a'); bg.addColorStop(1, '#050d0b');
+g.fillStyle = bg; g.fillRect(0, 0, W, H);
+for (let k = 0; k < 26; k++) {
+  g.strokeStyle = `rgba(170,220,200,${0.04 + rnd() * 0.08})`; g.lineWidth = 0.6 + rnd() * 1.8; g.beginPath();
+  let x = rnd() * W, y = rnd() * H; g.moveTo(x, y);
+  for (let s = 0; s < 8; s++) { x += 30 + rnd() * 90; y += (rnd() - 0.5) * 70; g.lineTo(x, y); }
+  g.stroke();
+}
+// gold Greek-key bands top and bottom
+function meander(y, h) {
+  let gg = g.createLinearGradient(0, y, 0, y + h); gg.addColorStop(0, '#fff0a0'); gg.addColorStop(0.5, '#d9a531'); gg.addColorStop(1, '#7a520e');
+  g.fillStyle = '#0a0806'; g.fillRect(0, y, W, h);
+  g.strokeStyle = gg; g.lineWidth = 4; g.lineCap = 'square';
+  g.strokeRect(-4, y + 3, W + 8, h - 6);
+  const s = h - 14, st = s * 1.25;
+  for (let x = 0; x < W; x += st) {
+    const t = y + 7, b = y + 7 + s;
+    g.beginPath(); g.moveTo(x, b); g.lineTo(x, t); g.lineTo(x + s, t); g.lineTo(x + s, b - s * 0.66); g.lineTo(x + s * 0.33, b - s * 0.66); g.lineTo(x + s * 0.33, b - s * 0.33); g.lineTo(x + s * 0.66, b - s * 0.33); g.stroke();
+    g.beginPath(); g.moveTo(x, b); g.lineTo(x + st, b); g.stroke();
+  }
+}
+meander(0, 46); meander(H - 46, 46);
+
+// snakes: sinuous tubes from behind the face outward, each with scales, a head, eye and forked tongue
+function snake(a, len, wig, thick, hue) {
+  const pts = [];
+  for (let i = 0; i <= 50; i++) {
+    const t = i / 50, d = 60 + t * len;
+    const aa = a + Math.sin(t * 9 + a * 3) * wig * t;
+    pts.push([FX + Math.cos(aa) * d * 1.7, FY + Math.sin(aa) * d * 0.85]);
+  }
+  const body = (w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  body(thick + 6, '#06120e');
+  body(thick, `hsl(${hue},55%,26%)`);
+  body(thick * 0.55, `hsl(${hue},60%,40%)`);
+  body(thick * 0.18, `hsl(${hue + 10},70%,70%)`);
+  // scale bands
+  for (let i = 3; i < 48; i += 2) {
+    const [x, y] = pts[i], [x2, y2] = pts[i + 1], ang = Math.atan2(y2 - y, x2 - x);
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.strokeStyle = 'rgba(0,20,10,0.55)'; g.lineWidth = 1.5; g.beginPath(); g.arc(-thick * 0.25, 0, thick * 0.5, -1, 1); g.stroke(); g.restore();
+  }
+  // head
+  const [hx, hy] = pts[50], [px, py] = pts[47], ang = Math.atan2(hy - py, hx - px);
+  g.save(); g.translate(hx, hy); g.rotate(ang);
+  g.fillStyle = `hsl(${hue},55%,30%)`; g.strokeStyle = '#06120e'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-thick * 0.4, -thick * 0.6); g.quadraticCurveTo(thick * 1.6, -thick * 1.1, thick * 2.1, 0); g.quadraticCurveTo(thick * 1.6, thick * 1.1, -thick * 0.4, thick * 0.6); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#ffe14a'; g.beginPath(); g.ellipse(thick * 1.1, -thick * 0.42, thick * 0.26, thick * 0.18, 0, 0, 6.283); g.fill();
+  g.fillStyle = '#000'; g.fillRect(thick * 1.08, -thick * 0.58, thick * 0.06, thick * 0.32);
+  g.strokeStyle = '#e0233a'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(thick * 2.1, 0); g.lineTo(thick * 2.8, 0); g.lineTo(thick * 3.1, -thick * 0.25); g.moveTo(thick * 2.8, 0); g.lineTo(thick * 3.1, thick * 0.25); g.stroke();
+  g.restore();
+}
+const N = 16;
+for (let i = 0; i < N; i++) {
+  const a = (i / N) * 6.283 + 0.1;
+  if (Math.sin(a) > 0.75) continue;            // keep the chin clear
+  snake(a, 170 + rnd() * 90, 0.35 + rnd() * 0.2, 16 + rnd() * 6, 120 + rnd() * 40);
+}
+
+// the mask
+g.save(); g.translate(FX, FY);
+let face = g.createRadialGradient(-30, -40, 10, 0, 0, 170);
+face.addColorStop(0, '#f2d79a'); face.addColorStop(0.55, '#c08a3a'); face.addColorStop(1, '#5a3a10');
+g.fillStyle = face; g.strokeStyle = '#2a1a06'; g.lineWidth = 5;
+g.beginPath(); g.moveTo(0, -150);
+g.bezierCurveTo(95, -150, 120, -60, 112, 10); g.bezierCurveTo(104, 90, 50, 150, 0, 160);
+g.bezierCurveTo(-50, 150, -104, 90, -112, 10); g.bezierCurveTo(-120, -60, -95, -150, 0, -150);
+g.fill(); g.stroke();
+// brows (angry), eyes glowing jade with slit pupils
+g.fillStyle = '#3a2408';
+for (const s of [-1, 1]) {
+  g.beginPath(); g.moveTo(s * 14, -46); g.quadraticCurveTo(s * 50, -70, s * 92, -58); g.lineTo(s * 88, -48); g.quadraticCurveTo(s * 50, -54, s * 16, -34); g.closePath(); g.fill();
+  g.save(); g.shadowColor = '#5dffb0'; g.shadowBlur = 24;
+  g.fillStyle = '#7dffc4'; g.beginPath(); g.moveTo(s * 18, -22); g.quadraticCurveTo(s * 50, -50, s * 84, -24); g.quadraticCurveTo(s * 50, -4, s * 18, -22); g.fill();
+  g.restore();
+  g.fillStyle = '#062014'; g.beginPath(); g.ellipse(s * 50, -24, 4.5, 14, 0, 0, 6.283); g.fill();
+  g.strokeStyle = '#2a1a06'; g.lineWidth = 3; g.beginPath(); g.moveTo(s * 18, -22); g.quadraticCurveTo(s * 50, -50, s * 84, -24); g.quadraticCurveTo(s * 50, -4, s * 18, -22); g.stroke();
+}
+// nose
+g.strokeStyle = '#4a300a'; g.lineWidth = 4; g.beginPath(); g.moveTo(-6, -24); g.lineTo(-10, 40); g.quadraticCurveTo(0, 52, 12, 40); g.stroke();
+// lips, slightly parted, with small fangs
+g.fillStyle = '#5a0e14'; g.beginPath(); g.moveTo(-42, 86); g.quadraticCurveTo(0, 70, 42, 86); g.quadraticCurveTo(0, 112, -42, 86); g.fill();
+g.fillStyle = '#fff6e0'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 18, 80); g.lineTo(s * 12, 80); g.lineTo(s * 15, 96); g.closePath(); g.fill(); }
+// gold diadem
+let dg = g.createLinearGradient(0, -150, 0, -110); dg.addColorStop(0, '#fff3b0'); dg.addColorStop(1, '#a8740e');
+g.fillStyle = dg; g.beginPath(); g.moveTo(-90, -110); g.quadraticCurveTo(0, -150, 90, -110); g.lineTo(80, -96); g.quadraticCurveTo(0, -130, -80, -96); g.closePath(); g.fill();
+g.fillStyle = '#2bd38a'; g.beginPath(); g.moveTo(0, -150); g.lineTo(12, -128); g.lineTo(0, -112); g.lineTo(-12, -128); g.closePath(); g.fill();
+g.restore();
+</script></body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="1792,512">
+<!-- Colmeia (AR-7, Lança): honeycomb in amber and dark wax, some cells brimming with glowing honey, honey dripping
+     from the top and a few bees. Original. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1792" height="512"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1792, H = 512;
+let seed = 19; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+g.fillStyle = '#1a0e02'; g.fillRect(0, 0, W, H);
+const R = 38, HX = R * Math.sqrt(3), HY = R * 1.5;
+function hex(x, y, r) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); }
+for (let row = -1; row * HY < H + R; row++) for (let col = -1; col * HX < W + HX; col++) {
+  const x = col * HX + (row % 2 ? HX / 2 : 0), y = row * HY;
+  const n = Math.sin(x * 0.006) * Math.cos(y * 0.011) + rnd() * 0.8;
+  hex(x, y, R - 1);
+  let wax = g.createLinearGradient(x, y - R, x, y + R); wax.addColorStop(0, '#c8861a'); wax.addColorStop(1, '#6a3c06');
+  g.fillStyle = wax; g.fill();
+  hex(x, y, R - 8);
+  if (n > 0.55) {          // honey-filled cell: glowing
+    let hg = g.createRadialGradient(x - 8, y - 10, 2, x, y, R);
+    hg.addColorStop(0, '#fff6b0'); hg.addColorStop(0.35, '#ffc21a'); hg.addColorStop(1, '#b86a00');
+    g.fillStyle = hg; g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.ellipse(x - 10, y - 12, 8, 4, -0.5, 0, 6.283); g.fill();
+  } else if (n > 0.15) {   // capped cell
+    let cg = g.createRadialGradient(x - 6, y - 6, 2, x, y, R); cg.addColorStop(0, '#f2d27a'); cg.addColorStop(1, '#a8701e');
+    g.fillStyle = cg; g.fill();
+  } else {                 // empty, deep
+    let eg = g.createRadialGradient(x, y, 2, x, y, R); eg.addColorStop(0, '#120800'); eg.addColorStop(1, '#4a2804');
+    g.fillStyle = eg; g.fill();
+  }
+  hex(x, y, R - 1); g.strokeStyle = '#2a1602'; g.lineWidth = 4; g.stroke();
+  g.strokeStyle = 'rgba(255,220,140,0.35)'; g.lineWidth = 1.5; hex(x, y, R - 4); g.stroke();
+}
+// honey dripping from the top edge
+let honey = g.createLinearGradient(0, 0, 0, 160); honey.addColorStop(0, '#ffd23a'); honey.addColorStop(1, '#e08a00');
+g.fillStyle = honey; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 30);
+for (let x = 0; x <= W; x += 60) {
+  const len = 30 + rnd() * 110, w = 14 + rnd() * 10;
+  g.lineTo(x + 20, 30 + rnd() * 10); g.quadraticCurveTo(x + 24, len, x + 24 + w / 2, len + 8);
+  g.arc(x + 24 + w / 2, len + 8, w / 2, Math.PI, 0, true); g.quadraticCurveTo(x + 24 + w, len, x + 34 + w, 32);
+}
+g.lineTo(W, 0); g.closePath(); g.fill();
+g.strokeStyle = 'rgba(255,255,220,0.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 12); g.lineTo(W, 12); g.stroke();
+
+function bee(x, y, s, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.fillStyle = 'rgba(220,240,255,0.7)'; g.strokeStyle = '#1a1206'; g.lineWidth = 2;
+  g.beginPath(); g.ellipse(-6, -22, 16, 10, -0.5, 0, 6.283); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(8, -22, 14, 9, 0.5, 0, 6.283); g.fill(); g.stroke();
+  g.fillStyle = '#ffc61a'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, 26, 17, 0, 0, 6.283); g.fill(); g.stroke();
+  g.save(); g.beginPath(); g.ellipse(0, 0, 26, 17, 0, 0, 6.283); g.clip(); g.fillStyle = '#1a1206';
+  for (const sx of [-12, 0, 12]) g.fillRect(sx - 3.5, -20, 7, 40); g.restore();
+  g.fillStyle = '#1a1206'; g.beginPath(); g.arc(28, -2, 11, 0, 6.283); g.fill();
+  g.beginPath(); g.moveTo(-26, 0); g.lineTo(-36, 2); g.lineTo(-26, 5); g.fill();
+  g.strokeStyle = '#1a1206'; g.lineWidth = 2; g.beginPath(); g.moveTo(32, -10); g.quadraticCurveTo(38, -24, 46, -22); g.moveTo(28, -11); g.quadraticCurveTo(30, -26, 36, -28); g.stroke();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(32, -4, 3, 0, 6.283); g.fill();
+  g.restore();
+}
+bee(300, 300, 1.4, 0.2); bee(820, 200, 1.1, -0.3); bee(1300, 360, 1.5, 0.15); bee(1650, 220, 1.0, -0.2); bee(560, 430, 0.9, 0.4);
+// dotted flight paths
+g.setLineDash([6, 10]); g.strokeStyle = 'rgba(255,240,200,0.6)'; g.lineWidth = 3;
+g.beginPath(); g.moveTo(330, 300); g.bezierCurveTo(500, 200, 650, 330, 800, 210); g.stroke();
+g.beginPath(); g.moveTo(1270, 360); g.bezierCurveTo(1400, 280, 1500, 300, 1630, 225); g.stroke();
+g.setLineDash([]);
+</script></body></html>

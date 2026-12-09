@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="1792,512">
+<!-- Luau (AR-7): a tropical beach party at sunset. Striped sun over the sea, palm silhouettes, tiki torches and big
+     hibiscus flowers in the foreground. Original. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1792" height="512"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1792, H = 512;
+let seed = 8; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const SEA = 330, SX = 900;
+let sky = g.createLinearGradient(0, 0, 0, SEA);
+sky.addColorStop(0, '#3a1460'); sky.addColorStop(0.45, '#c2306a'); sky.addColorStop(0.8, '#ff7a3c'); sky.addColorStop(1, '#ffc25a');
+g.fillStyle = sky; g.fillRect(0, 0, W, SEA);
+// sun with retro stripes
+g.save(); g.beginPath(); g.arc(SX, SEA, 190, Math.PI, 0); g.closePath(); g.clip();
+let sun = g.createLinearGradient(0, SEA - 190, 0, SEA); sun.addColorStop(0, '#fff2a0'); sun.addColorStop(1, '#ff8a2a');
+g.fillStyle = sun; g.fillRect(SX - 200, SEA - 200, 400, 200);
+let sky2 = g.createLinearGradient(0, 0, 0, SEA); sky2.addColorStop(0, '#3a1460'); sky2.addColorStop(0.45, '#c2306a'); sky2.addColorStop(0.8, '#ff7a3c'); sky2.addColorStop(1, '#ffc25a');
+g.fillStyle = sky2; for (let i = 0; i < 7; i++) { const y = SEA - 90 + i * 14, h = 3 + i * 1.6; g.fillRect(SX - 200, y, 400, h); }
+g.restore();
+// clouds
+for (let i = 0; i < 7; i++) { const x = rnd() * W, y = 40 + rnd() * 160; g.fillStyle = 'rgba(255,170,190,0.35)'; g.beginPath(); g.ellipse(x, y, 120 + rnd() * 120, 10 + rnd() * 8, 0, 0, 6.283); g.fill(); }
+// sea with sun reflection
+let sea = g.createLinearGradient(0, SEA, 0, H); sea.addColorStop(0, '#5a2a7a'); sea.addColorStop(1, '#14103a');
+g.fillStyle = sea; g.fillRect(0, SEA, W, H - SEA);
+for (let i = 0; i < 40; i++) { const y = SEA + 6 + i * 5, w = 170 - i * 3.2 + rnd() * 30; if (w > 0) { g.fillStyle = `rgba(255,${190 - i * 2},90,${0.75 - i * 0.017})`; g.fillRect(SX - w / 2 + (rnd() - 0.5) * 20, y, w, 2.5); } }
+// sand strip
+g.fillStyle = '#2a1430'; g.beginPath(); g.moveTo(0, H); g.lineTo(0, 440); g.quadraticCurveTo(W / 2, 400, W, 450); g.lineTo(W, H); g.fill();
+
+// palms (silhouettes)
+const SIL = '#1a0a24';
+function palm(x, h, lean) {
+  g.strokeStyle = SIL; g.lineCap = 'round';
+  const tx = x + lean, ty = H - h;
+  g.lineWidth = 18; g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + lean * 0.2, H - h * 0.5, tx, ty); g.stroke();
+  for (let i = 0; i < 9; i++) {
+    const a = -Math.PI + i * (Math.PI / 8) + (rnd() - 0.5) * 0.2, L = 110 + rnd() * 50;
+    const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.5 + L * 0.35;
+    g.lineWidth = 6; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a) * L * 0.5, ty + Math.sin(a) * L * 0.6 - 20, ex, ey); g.stroke();
+    for (let k = 1; k < 10; k++) {
+      const t = k / 10, px = tx + (ex - tx) * t, py = ty + (ey - ty) * t - Math.sin(t * Math.PI) * 18;
+      g.lineWidth = 3; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a + 1.3) * 22 * (1 - t * 0.5), py + 18 * (1 - t * 0.4)); g.stroke();
+      g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a - 1.3) * 22 * (1 - t * 0.5), py + 18 * (1 - t * 0.4)); g.stroke();
+    }
+  }
+  g.fillStyle = SIL; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(tx - 8 + k * 9, ty + 10, 8, 0, 6.283); g.fill(); }
+}
+palm(260, 400, 90); palm(380, 300, -60); palm(1440, 420, -110); palm(1560, 320, 70);
+// tiki torches
+function torch(x, h) {
+  g.fillStyle = SIL; g.fillRect(x - 6, H - h, 12, h);
+  g.fillRect(x - 14, H - h - 26, 28, 30);
+  g.save(); g.shadowColor = '#ffb030'; g.shadowBlur = 30;
+  g.fillStyle = '#ff6a10'; g.beginPath(); g.moveTo(x - 14, H - h - 26); g.quadraticCurveTo(x - 18, H - h - 70, x, H - h - 100); g.quadraticCurveTo(x + 18, H - h - 64, x + 14, H - h - 26); g.fill();
+  g.fillStyle = '#ffe070'; g.beginPath(); g.moveTo(x - 7, H - h - 26); g.quadraticCurveTo(x - 8, H - h - 54, x, H - h - 70); g.quadraticCurveTo(x + 8, H - h - 50, x + 7, H - h - 26); g.fill();
+  g.restore();
+}
+torch(620, 160); torch(1180, 170); torch(80, 140); torch(1740, 150);
+// string lights between the torches
+g.strokeStyle = 'rgba(30,10,40,0.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(620, H - 186); g.quadraticCurveTo(900, H - 120, 1180, H - 196); g.stroke();
+for (let i = 1; i < 14; i++) { const t = i / 14, x = 620 + t * 560, y = (1 - t) * (1 - t) * (H - 186) + 2 * (1 - t) * t * (H - 120) + t * t * (H - 196); g.save(); g.shadowColor = '#ffe9a0'; g.shadowBlur = 12; g.fillStyle = ['#ffe070', '#ff70b0', '#70e0ff'][i % 3]; g.beginPath(); g.arc(x, y + 6, 5, 0, 6.283); g.fill(); g.restore(); }
+
+// hibiscus flowers in the foreground
+function hibiscus(x, y, r, col, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot);
+  for (let k = 0; k < 5; k++) {
+    g.save(); g.rotate(k * 1.2566);
+    let pg = g.createRadialGradient(0, 0, r * 0.1, 0, -r * 0.5, r); pg.addColorStop(0, '#7a0030'); pg.addColorStop(0.35, col); pg.addColorStop(1, col);
+    g.fillStyle = pg; g.strokeStyle = 'rgba(80,0,30,0.6)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-r * 0.7, -r * 0.3, -r * 0.6, -r * 1.05, 0, -r); g.bezierCurveTo(r * 0.6, -r * 1.05, r * 0.7, -r * 0.3, 0, 0); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.moveTo(0, -r * 0.2); g.lineTo(0, -r * 0.85); g.stroke();
+    g.restore();
+  }
+  g.strokeStyle = '#ffe070'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(r * 0.75, -r * 0.35); g.stroke();
+  g.fillStyle = '#ffd030'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(r * 0.75 + Math.cos(k) * 7, -r * 0.35 + Math.sin(k) * 7, 4, 0, 6.283); g.fill(); }
+  g.restore();
+}
+function bigLeaf(x, y, s, ang) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = '#1f6a3a'; g.strokeStyle = '#0c3a1e'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(s * 0.3, -s * 0.35, s * 0.8, -s * 0.25, s, 0); g.bezierCurveTo(s * 0.8, s * 0.25, s * 0.3, s * 0.35, 0, 0); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 0.95, 0); g.stroke(); g.restore();
+}
+bigLeaf(20, 420, 200, -0.5); bigLeaf(40, 470, 180, 0.2); bigLeaf(1772, 60, 190, 3.6); bigLeaf(1772, 110, 170, 2.9);
+hibiscus(120, 410, 90, '#ff2a5a', 0.3); hibiscus(250, 480, 60, '#ff8a2a', -0.4);
+hibiscus(1680, 90, 86, '#ff3a9a', 2.4); hibiscus(1560, 40, 54, '#ffdb3a', 1.2);
+hibiscus(1000, 470, 46, '#ff2a5a', 0.9);
+</script></body></html>

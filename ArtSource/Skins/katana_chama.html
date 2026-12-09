@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="1024,128">
+<!-- Chama Dourada (katana blade, mapped by the blade's UVs): left = collar, right = point; top = spine, bottom = edge.
+     Deep crimson steel, flame tongues rising from a glowing orange edge, a gold spine with engraved sakura. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1024" height="128"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1024, H = 128;
+let seed = 31; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let bg = g.createLinearGradient(0, 0, 0, H);
+bg.addColorStop(0, '#3a0606'); bg.addColorStop(0.5, '#7a0d08'); bg.addColorStop(1, '#c4260a');
+g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+// flame tongues from the edge (bottom) toward the spine, in layers
+function tongues(color, hMin, hMax, wMin, wMax, n, blend) {
+  g.save(); g.globalCompositeOperation = blend || 'source-over'; g.fillStyle = color;
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * (W + 80) - 40, w = wMin + rnd() * (wMax - wMin), h = hMin + rnd() * (hMax - hMin), lean = 30 + rnd() * 50;
+    g.beginPath(); g.moveTo(x - w / 2, H + 2);
+    g.bezierCurveTo(x - w / 2, H - h * 0.5, x + lean * 0.3, H - h * 0.6, x + lean, H - h);
+    g.bezierCurveTo(x + lean * 0.2, H - h * 0.45, x + w / 2, H - h * 0.4, x + w / 2, H + 2);
+    g.fill();
+  }
+  g.restore();
+}
+tongues('#e2400c', 50, 95, 40, 80, 34);
+tongues('#ff7a1a', 35, 70, 28, 56, 40);
+tongues('rgba(255,190,60,0.9)', 18, 46, 18, 36, 46, 'lighter');
+tongues('rgba(255,250,210,0.8)', 6, 20, 10, 20, 50, 'lighter');
+// bright cutting edge
+let eg = g.createLinearGradient(0, H - 12, 0, H); eg.addColorStop(0, 'rgba(255,200,80,0)'); eg.addColorStop(1, '#fff3c4');
+g.fillStyle = eg; g.fillRect(0, H - 12, W, 12);
+
+// gold spine band with engraved sakura blossoms
+let gold = g.createLinearGradient(0, 0, 0, 22); gold.addColorStop(0, '#fff0a8'); gold.addColorStop(0.4, '#e2b23c'); gold.addColorStop(1, '#8a5a12');
+g.fillStyle = gold; g.fillRect(0, 0, W, 22);
+g.fillStyle = '#5a3a08'; g.fillRect(0, 22, W, 2);
+function sakura(x, y, s) {
+  g.save(); g.translate(x, y); g.rotate(rnd() * 6.283);
+  for (let k = 0; k < 5; k++) {
+    g.save(); g.rotate(k * 1.2566);
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-s * 0.55, -s * 0.35, -s * 0.4, -s, -s * 0.08, -s * 0.92); g.lineTo(0, -s * 0.8); g.lineTo(s * 0.08, -s * 0.92); g.bezierCurveTo(s * 0.4, -s, s * 0.55, -s * 0.35, 0, 0);
+    g.fillStyle = '#fff6cf'; g.fill(); g.strokeStyle = '#7a4c0c'; g.lineWidth = 1; g.stroke(); g.restore();
+  }
+  g.fillStyle = '#b8780e'; g.beginPath(); g.arc(0, 0, s * 0.2, 0, 6.283); g.fill(); g.restore();
+}
+for (let x = 30; x < W; x += 70 + rnd() * 40) sakura(x, 11, 8 + rnd() * 2);
+// a thin gold line marking the temper line
+g.save(); g.strokeStyle = 'rgba(255,215,110,0.8)'; g.lineWidth = 1.5; g.shadowColor = '#ffcc55'; g.shadowBlur = 6; g.beginPath();
+for (let x = 0; x <= W; x += 4) { const y = 40 + Math.sin(x * 0.05) * 4 + Math.sin(x * 0.017) * 3; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+g.stroke(); g.restore();
+// embers
+for (let i = 0; i < 60; i++) { const x = rnd() * W, y = 26 + rnd() * 60, r = 0.8 + rnd() * 1.8; g.fillStyle = `rgba(255,${200 + rnd() * 55 | 0},120,${0.5 + rnd() * 0.5})`; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+</script></body></html>

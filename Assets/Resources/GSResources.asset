@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3be3018f3463234893be29e9268699d, type: 3}
+  m_Name: GSResources
+  m_EditorClassIdentifier: Assembly-CSharp::GrappleStrike.GSResources
+  sessionPrefab: {fileID: 5074027473051829838, guid: 8168027945a67d743906a49b0876cd89, type: 3}
+  avatarPrefab: {fileID: 8393024888005770722, guid: a278a29bc2bf466448ad10dbfe4f1ad5, type: 3}
+  gameStatePrefab: {fileID: 9040642035321604507, guid: a736fe05aede3ce43a4498054930b457, type: 3}
+  characters:
+  - {fileID: 6785563897626518357, guid: 5885c99c098d05a44aeabc640290343c, type: 3}
+  - {fileID: 1649573442731013291, guid: 604b55249530a684199f5ca58506df2c, type: 3}
+  flatMaterial: {fileID: 2100000, guid: 209dea80201cd97429420c41cd984161, type: 2}
+  unlitMaterial: {fileID: 2100000, guid: 5ddf914a7d328f148ba11ac01ddce41f, type: 2}
+  additiveMaterial: {fileID: 2100000, guid: 8c16a66c7b112c24599626228d147c17, type: 2}
+  alphaParticleMaterial: {fileID: 2100000, guid: fbad1a6f56e776f4cbf54a356e1bd721, type: 2}
+  lineMaterial: {fileID: 2100000, guid: 5099efeb51177c044bd82481266d581b, type: 2}

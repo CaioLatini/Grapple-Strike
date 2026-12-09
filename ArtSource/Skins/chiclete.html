@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="size" content="2048,448">
+<!-- Chiclete (Lança): bubblegum pop. Pastel pink with candy stripes, glossy gum bubbles, sprinkles, swirl lollipops
+     and a big bubble about to pop at the muzzle (right), with stretchy melted gum along the bottom. Original. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="2048" height="448"></canvas>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 2048, H = 448;
+let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#ffd2ec'); bg.addColorStop(1, '#ff9cd0');
+g.fillStyle = bg; g.fillRect(0, 0, W, H);
+// diagonal candy stripes
+g.save(); g.globalAlpha = 0.18; g.fillStyle = '#ffffff';
+for (let x = -H; x < W; x += 80) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + 36, H); g.lineTo(x + 36 + H, 0); g.lineTo(x + H, 0); g.fill(); }
+g.restore();
+// polka dots
+for (let y = 20; y < H; y += 46) for (let x = (y / 46 % 2) * 23; x < W; x += 46) { g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x, y, 5, 0, 6.283); g.fill(); }
+
+const OUT = '#a0186a';
+function bubble(x, y, r, col) {
+  let bgc = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  bgc.addColorStop(0, '#ffffff'); bgc.addColorStop(0.25, col[0]); bgc.addColorStop(1, col[1]);
+  g.fillStyle = bgc; g.strokeStyle = OUT; g.lineWidth = Math.max(3, r * 0.06);
+  g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.ellipse(x - r * 0.38, y - r * 0.45, r * 0.22, r * 0.1, -0.7, 0, 6.283); g.fill();
+  g.beginPath(); g.arc(x - r * 0.12, y - r * 0.62, r * 0.05, 0, 6.283); g.fill();
+}
+const pinks = [['#ff8ccc', '#ff3ea0'], ['#c8a0ff', '#8a50ff'], ['#9ff0ff', '#3ac0e8'], ['#fff0a0', '#ffc23a'], ['#ffb0d8', '#ff5ab0']];
+for (let i = 0; i < 34; i++) bubble(rnd() * (W - 300), 30 + rnd() * (H - 60), 12 + rnd() * 40, pinks[i % 5]);
+
+function lollipop(x, y, r, ang) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.fillStyle = '#fff'; g.strokeStyle = OUT; g.lineWidth = 4; g.fillRect(-5, 0, 10, r * 2.2); g.strokeRect(-5, 0, 10, r * 2.2);
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill();
+  const cols = ['#ff3ea0', '#ffc23a', '#3ac0e8', '#8a50ff'];
+  for (let k = 0; k < 4; k++) { g.strokeStyle = cols[k]; g.lineWidth = r * 0.16; g.beginPath(); for (let i = 0; i <= 50; i++) { const t = i / 50, a = t * 12 + k * 1.57, rr = r * t * 0.92; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); }
+  g.strokeStyle = OUT; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.ellipse(-r * 0.4, -r * 0.45, r * 0.25, r * 0.1, -0.7, 0, 6.283); g.fill();
+  g.restore();
+}
+lollipop(260, 150, 70, -0.3); lollipop(980, 120, 56, 0.25); lollipop(1420, 170, 64, -0.15);
+
+// sprinkles
+const spr = ['#ff3ea0', '#ffc23a', '#3ac0e8', '#8a50ff', '#7ee05a', '#ffffff'];
+for (let i = 0; i < 260; i++) { g.save(); g.translate(rnd() * W, rnd() * H); g.rotate(rnd() * 6.283); g.fillStyle = spr[i % 6]; g.beginPath(); g.roundRect(-7, -2.5, 14, 5, 2.5); g.fill(); g.restore(); }
+
+// melted gum oozing along the bottom with stretchy strands
+let gum = g.createLinearGradient(0, H - 90, 0, H); gum.addColorStop(0, '#ff6ab8'); gum.addColorStop(1, '#e02a88');
+g.fillStyle = gum; g.strokeStyle = OUT; g.lineWidth = 5;
+g.beginPath(); g.moveTo(0, H);
+for (let x = 0; x <= W; x += 20) g.lineTo(x, H - 40 - Math.sin(x * 0.01) * 18 - Math.sin(x * 0.037) * 8 - (Math.sin(x * 0.004) > 0.6 ? 30 : 0));
+g.lineTo(W, H); g.closePath(); g.fill(); g.stroke();
+g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 4; g.beginPath();
+for (let x = 10; x <= W; x += 20) g.lineTo(x, H - 30 - Math.sin(x * 0.01) * 18 - Math.sin(x * 0.037) * 8 - (Math.sin(x * 0.004) > 0.6 ? 30 : 0));
+g.stroke();
+for (let k = 0; k < 8; k++) { const x = 100 + k * 240 + rnd() * 80, top = 120 + rnd() * 120; g.strokeStyle = '#ff5ab0'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, H - 60); g.bezierCurveTo(x - 10, H - 120, x + 20, top + 40, x + 6, top); g.stroke(); g.fillStyle = '#ff5ab0'; g.beginPath(); g.arc(x + 6, top, 9, 0, 6.283); g.fill(); }
+
+// the big bubble at the muzzle, about to POP
+bubble(1840, 210, 180, ['#ffa8d8', '#ff3ea0']);
+g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 6; g.beginPath(); g.arc(1840, 210, 150, 3.6, 4.4); g.stroke();
+g.save(); g.translate(1840, 220); g.rotate(-0.08);
+g.font = '900 120px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round';
+g.lineWidth = 16; g.strokeStyle = OUT; g.strokeText('POP!', 0, 40);
+g.fillStyle = '#ffffff'; g.fillText('POP!', 0, 40); g.restore();
+for (let i = 0; i < 10; i++) { const a = -2.6 + i * 0.25, r1 = 200, r2 = 230 + (i % 2) * 20; g.strokeStyle = OUT; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(1840 + Math.cos(a) * r1, 210 + Math.sin(a) * r1); g.lineTo(1840 + Math.cos(a) * r2, 210 + Math.sin(a) * r2); g.stroke(); }
+</script></body></html>
