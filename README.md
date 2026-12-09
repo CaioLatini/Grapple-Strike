@@ -6,11 +6,12 @@
   <b>A fast-paced multiplayer FPS built from scratch in Unity 6.</b><br>
   Source-style movement, a momentum-preserving grapple, P2P netcode that runs in the browser and on desktop.
 </p>
-
+<p align="center">
+  <a href="https://caiolatini.github.io/grapple-strike/">🌎 Website</a>
+</p>
 <p align="center">
   <a href="https://caiolatini.github.io/grapple-strike/jogar/"><b>▶ Play in the browser</b></a> ·
-  <a href="https://github.com/CaioLatini/grapple-strike/releases/latest"><b>⬇ Windows build</b></a> ·
-  <a href="https://caiolatini.github.io/grapple-strike/">Website</a>
+  <a href="https://github.com/CaioLatini/grapple-strike/releases/latest"><b>⬇ Windows build</b></a>
 </p>
 
 <p align="center">
