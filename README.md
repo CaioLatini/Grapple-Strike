@@ -9,10 +9,6 @@
 <p align="center">
   <a href="https://caiolatini.github.io/grapple-strike/">🌎 Website</a>
 </p>
-<p align="center">
-  <a href="https://caiolatini.github.io/grapple-strike/jogar/"><b>▶ Play in the browser</b></a> ·
-  <a href="https://github.com/CaioLatini/grapple-strike/releases/latest"><b>⬇ Windows build</b></a>
-</p>
 
 <p align="center">
   <img alt="Unity" src="https://img.shields.io/badge/Unity-6000.5-222?logo=unity">
