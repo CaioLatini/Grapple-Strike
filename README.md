@@ -7,7 +7,7 @@
   Source-style movement, a momentum-preserving grapple, P2P netcode that runs in the browser and on desktop.
 </p>
 <p align="center">
-  <a href="https://caiolatini.github.io/grapple-strike/">PLAY</a>
+  <a href="https://caiolatini.github.io/Grapple-Strike/">PLAY</a>
 </p>
 
 <p align="center">
