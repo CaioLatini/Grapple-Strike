@@ -482,7 +482,7 @@ namespace GrappleStrike
             return null;
         }
 
-        public void ServerApplyDamage(int dmg, PlayerAvatar attacker, int weaponId, bool head, Vector3 from)
+        public void ServerApplyDamage(int dmg, PlayerAvatar attacker, int weaponId, bool head, Vector3 from, bool wall = false)
         {
             if (!IsServer || !alive.Value || dmg <= 0) return;
             var gs = GameState.Instance;
@@ -492,16 +492,16 @@ namespace GrappleStrike
             if (spawnShield.Value && attacker != null) return; // protected: only falls still count
             health.Value = Mathf.Max(0, health.Value - dmg);
             DamagedRpc(from, dmg);
-            if (health.Value <= 0) Die(attacker, weaponId, head, from);
+            if (health.Value <= 0) Die(attacker, weaponId, head, from, wall);
         }
 
-        void Die(PlayerAvatar attacker, int weaponId, bool head, Vector3 from)
+        void Die(PlayerAvatar attacker, int weaponId, bool head, Vector3 from, bool wall = false)
         {
             alive.Value = false;
             Vector3 dir = Vector3.ProjectOnPlane(transform.position - from, transform.up);
             DiedFxRpc(dir.normalized * (head ? 3f : 4.5f));
             KilledByRpc(attacker != null && attacker != this ? attacker.NetworkObjectId : ulong.MaxValue, weaponId, head);
-            if (GameState.Instance != null) GameState.Instance.ServerOnKill(attacker, this, weaponId, head);
+            if (GameState.Instance != null) GameState.Instance.ServerOnKill(attacker, this, weaponId, head, wall);
         }
 
         /// <summary>Tells the victim who killed them (drives the death camera).</summary>

@@ -306,7 +306,8 @@ namespace GrappleStrike
             while (GameState.Instance != null && GameState.Instance.CurrentPhase != MatchPhase.Live && Time.time - start < 60f) yield return null;
             Log("phase=" + GameState.Instance.CurrentPhase);
 
-            if (testTag == "bots" && Has("-gs-mode") && Arg("-gs-mode", "0") != "0") yield return ModeTest(me, start);
+            if (testTag == "bots" && Has("-gs-feed")) { yield return FeedCheck(me); runTime = 0f; }
+            else if (testTag == "bots" && Has("-gs-mode") && Arg("-gs-mode", "0") != "0") yield return ModeTest(me, start);
             else if (testTag == "bots") yield return BotsTest(me, start);
             else if (Has("-gs-inspect") && testTag == "practice") { yield return InspectTest(me); runTime = 0f; }
             else if (Has("-gs-anim") && testTag == "practice") { yield return new AnimTest(this, shots).Run(me); runTime = 0f; }
@@ -1608,6 +1609,52 @@ namespace GrappleStrike
             foreach (var g in spawnGaps) { gap += g; gapMin = Mathf.Min(gapMin, g); }
             Log("respawns=" + respawns.Count + (respawns.Count > 0 ? " delay avg=" + (avg / respawns.Count).ToString("0.0") + " min=" + mn.ToString("0.0") + " max=" + mx.ToString("0.0") + " nearest enemy at spawn avg=" + (gap / spawnGaps.Count).ToString("0") + "m min=" + gapMin.ToString("0") + "m" : "") + " shielded=" + shielded);
             Log("end phase=" + gs.CurrentPhase + " winner=" + gs.matchWinner.Value + " text='" + gs.WinnerText() + "' score " + gs.scoreA.Value + "-" + gs.scoreB.Value);
+        }
+
+        /// <summary>
+        /// Kill feed icons: a real wallbang headshot with the Lança through a 20 cm wall, a plain AR-7 kill, a bot that falls
+        /// and the player falling. Logs each line the feed got and takes a picture of the feed.
+        /// </summary>
+        IEnumerator FeedCheck(PlayerAvatar me)
+        {
+            yield return WaitLive(me);
+            var enemies = new List<PlayerAvatar>();
+            foreach (var a in PlayerAvatar.All) if (a != null && a != me && a.alive.Value && a.team.Value != me.team.Value) enemies.Add(a);
+            if (enemies.Count < 3) { Log("FAIL feed: need 3 live enemies, found " + enemies.Count); yield break; }
+            var target = enemies[0];
+            me.weapons.DebugGive(WeaponDB.Sniper, WeaponDB.P9, -1, 0);
+            for (int i = 0; i < 60; i++) yield return null;
+            Vector3 fwd = Vector3.ProjectOnPlane(me.transform.forward, Vector3.up).normalized;
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.position = me.transform.position + fwd * 4f + Vector3.up * 1.2f;
+            wall.transform.rotation = Quaternion.LookRotation(fwd);
+            wall.transform.localScale = new Vector3(3f, 3.5f, 0.2f);
+            Physics.SyncTransforms();
+            bool fired = false;
+            for (int i = 0; i < 240 && target.alive.Value; i++)
+            {
+                me.health.Value = 100;
+                target.move.ResetState(me.transform.position + fwd * 8f, Quaternion.LookRotation(-fwd));
+                var f = Aim(me, target.visuals.HeadCamPosition);
+                if (i == 5) { f.alt = true; f.altPressed = true; } // scope in: the Lança is wild without it
+                if (i >= 30 && i % 40 == 30) { f.fire = true; f.firePressed = true; fired = true; }
+                PlayerAvatar.TestInput = f;
+                yield return null;
+            }
+            PlayerAvatar.TestInput = new InputFrame();
+            Log("feed wallbang: fired=" + fired + " target dead=" + !target.alive.Value + " last='" + GameUI.DebugLastKill + "' (expected head True, wall True)");
+            Destroy(wall);
+            yield return new WaitForSeconds(0.3f);
+            enemies[1].ServerApplyDamage(1000, me, WeaponDB.AR7, false, me.EyePosition);
+            yield return new WaitForSeconds(0.3f);
+            Log("feed plain: last='" + GameUI.DebugLastKill + "'");
+            enemies[2].ServerApplyDamage(1000, null, DeathCause.Fall, false, enemies[2].transform.position);
+            yield return new WaitForSeconds(0.3f);
+            Log("feed bot fall: last='" + GameUI.DebugLastKill + "'");
+            me.ServerApplyDamage(1000, null, DeathCause.Fall, false, me.transform.position);
+            yield return new WaitForSeconds(0.5f);
+            Log("feed my fall: last='" + GameUI.DebugLastKill + "'");
+            Shot("killfeed");
         }
 
         /// <summary>Red dot outline: an enemy bot 8 m in front of the human, aimed at with the R4 (outline on) and from the hip (off).</summary>

@@ -685,7 +685,7 @@ namespace GrappleStrike
             RoundEndRpc(winner, matchWinner.Value);
         }
 
-        public void ServerOnKill(PlayerAvatar attacker, PlayerAvatar victim, int weaponId, bool head)
+        public void ServerOnKill(PlayerAvatar attacker, PlayerAvatar victim, int weaponId, bool head, bool wall = false)
         {
             if (victim.IsBot) victim.botDeaths.Value++;
             else if (victim.Session != null) victim.Session.deaths.Value++;
@@ -716,7 +716,7 @@ namespace GrappleStrike
             string an = attacker != null && attacker != victim ? attacker.DisplayName : "";
             int at = attacker != null ? attacker.team.Value : -1;
             // no killer (fall, out of the map): no name in the feed (Fixed32 would turn "" into "Jogador")
-            KillFeedRpc(an.Length > 0 ? Str.Fixed32(an) : default, Str.Fixed32(victim.DisplayName), at, victim.team.Value, weaponId, head);
+            KillFeedRpc(an.Length > 0 ? Str.Fixed32(an) : default, Str.Fixed32(victim.DisplayName), at, victim.team.Value, weaponId, head, wall);
             if (Continuous) RespawnTimerRpc(victim.NetworkObjectId, (float)RespawnDelay);
         }
 
@@ -921,9 +921,9 @@ namespace GrappleStrike
         }
 
         [Rpc(SendTo.Everyone)]
-        void KillFeedRpc(FixedString32Bytes attacker, FixedString32Bytes victim, int attackerTeam, int victimTeam, int weaponId, bool head)
+        void KillFeedRpc(FixedString32Bytes attacker, FixedString32Bytes victim, int attackerTeam, int victimTeam, int weaponId, bool head, bool wall)
         {
-            GameUI.AddKill(attacker.ToString(), victim.ToString(), attackerTeam, victimTeam, weaponId, head);
+            GameUI.AddKill(attacker.ToString(), victim.ToString(), attackerTeam, victimTeam, weaponId, head, wall);
         }
     }
 }

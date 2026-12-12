@@ -10,6 +10,8 @@ namespace GrappleStrike
         public byte region;
         public float distance;
         public float mul;
+        /// <summary>The bullet went through a wall before this hit (wallbang icon in the kill feed).</summary>
+        public bool wall;
 
         public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
         {
@@ -17,6 +19,7 @@ namespace GrappleStrike
             s.SerializeValue(ref region);
             s.SerializeValue(ref distance);
             s.SerializeValue(ref mul);
+            s.SerializeValue(ref wall);
         }
     }
 
@@ -477,6 +480,7 @@ namespace GrappleStrike
             float traveled = 0f;
             float dmgMul = 1f;
             float pen = d.penetration;
+            bool walled = false;
             Vector3 end = origin + dir * d.range;
 
             for (int iter = 0; iter < 12 && remaining > 0f; iter++)
@@ -494,7 +498,7 @@ namespace GrappleStrike
                     if (t != null && t != av && t.alive.Value && !rayHits.Contains(t))
                     {
                         rayHits.Add(t);
-                        hitList.Add(new HitInfo { target = t.NetworkObjectId, region = (byte)hb.region, distance = traveled + hit.distance, mul = dmgMul });
+                        hitList.Add(new HitInfo { target = t.NetworkObjectId, region = (byte)hb.region, distance = traveled + hit.distance, mul = dmgMul, wall = walled });
                         AddImpact(hit.point, -dir, 2);
                         dmgMul *= 0.75f; // bullets keep going through bodies, weaker
                     }
@@ -520,6 +524,7 @@ namespace GrappleStrike
                 {
                     float thick = pen - back.distance;
                     pen -= thick;
+                    walled = true;
                     dmgMul *= Mathf.Lerp(0.75f, 0.35f, thick / Mathf.Max(0.01f, d.penetration));
                     AddImpact(back.point, back.normal, 1);
                     float adv = hit.distance + thick + 0.01f;
@@ -729,6 +734,7 @@ namespace GrappleStrike
         // reused by DamageRpc on the host
         readonly Dictionary<PlayerAvatar, int> dmgSum = new Dictionary<PlayerAvatar, int>();
         readonly HashSet<PlayerAvatar> dmgHeads = new HashSet<PlayerAvatar>();
+        readonly HashSet<PlayerAvatar> dmgWalls = new HashSet<PlayerAvatar>();
 
         [Rpc(SendTo.Server, RequireOwnership = true)]
         void DamageRpc(HitBatch batch)
@@ -739,6 +745,7 @@ namespace GrappleStrike
             var d = WeaponDB.Get(batch.weapon);
             var sum = dmgSum; sum.Clear();
             var heads = dmgHeads; heads.Clear();
+            var walls = dmgWalls; walls.Clear();
             Vector3 myVel = av.visuals != null ? av.visuals.Velocity : Vector3.zero;
             foreach (var h in batch.hits)
             {
@@ -753,6 +760,7 @@ namespace GrappleStrike
                 int dmg = ComputeDamage(d, (HitRegion)h.region, h.distance, h.mul, out bool head);
                 if (dmg <= 0) continue;
                 if (head) heads.Add(target);
+                if (h.wall && !knifeHit) walls.Add(target);
                 sum[target] = (sum.TryGetValue(target, out var x) ? x : 0) + dmg;
             }
             bool anyHit = false, anyHead = false, anyKill = false;
@@ -761,7 +769,7 @@ namespace GrappleStrike
                 var t = kv.Key;
                 bool head = heads.Contains(t);
                 int before = t.health.Value;
-                t.ServerApplyDamage(kv.Value, av, d.id, head, av.EyePosition);
+                t.ServerApplyDamage(kv.Value, av, d.id, head, av.EyePosition, walls.Contains(t));
                 if (t.health.Value < before)
                 {
                     anyHit = true;

@@ -27,7 +27,7 @@ namespace GrappleStrike
         GUIStyle title, h1, h2, label, small, warn, button, buttonOn, box, field, centerLbl, bigLbl, hpLbl, ammoLbl, rightSmall, feedLbl;
         Texture2D white, scopeTex;
 
-        struct KillEntry { public string a, v; public int at, vt, w; public bool head; public float time; }
+        struct KillEntry { public string a, v; public int at, vt, w; public bool head, wall; public float time; }
         struct ScoreRow { public string name; public int team, kills, deaths; public bool dead; }
         static readonly List<KillEntry> kills = new List<KillEntry>();
         static string annBig = "", annSmall = "";
@@ -52,9 +52,9 @@ namespace GrappleStrike
             annUntil = Time.time + dur;
         }
 
-        public static void AddKill(string a, string v, int at, int vt, int w, bool head)
+        public static void AddKill(string a, string v, int at, int vt, int w, bool head, bool wall = false)
         {
-            kills.Add(new KillEntry { a = a, v = v, at = at, vt = vt, w = w, head = head, time = Time.time });
+            kills.Add(new KillEntry { a = a, v = v, at = at, vt = vt, w = w, head = head, wall = wall, time = Time.time });
             if (kills.Count > 6) kills.RemoveAt(0);
         }
 
@@ -1024,19 +1024,64 @@ namespace GrappleStrike
             GUI.matrix = m;
         }
 
+        /// <summary>Last kill feed line, for the tests: "attacker|weapon|head|wall|victim".</summary>
+        public static string DebugLastKill => kills.Count == 0 ? "" : kills[kills.Count - 1].a + "|" + kills[kills.Count - 1].w + "|" + kills[kills.Count - 1].head + "|" + kills[kills.Count - 1].wall + "|" + kills[kills.Count - 1].v;
+
+        const float FeedIcon = 29f, FeedGap = 12f;
+        static readonly Color FeedGray = new Color(0.87f, 0.87f, 0.87f);
+
+        /// <summary>
+        /// Kill feed, right to left: victim, icons (wallbang, headshot), weapon, attacker. A fall shows the fall icon in place
+        /// of the weapon. Each line is as wide as its content.
+        /// </summary>
         void KillFeed()
         {
             float y = 20f;
             foreach (var k in kills)
             {
-                string w = k.w >= 0 ? WeaponDB.Name(k.w) : DeathCause.Name(k.w);
-                string a = string.IsNullOrEmpty(k.a) ? "" : "<color=#" + Hex(AvatarVisuals.TeamColor(k.at)) + ">" + k.a + "</color>   ";
-                string txt = a + "<color=#dddddd>[" + w + (k.head ? Loc.T(" • HS") : "") + "]</color>   <color=#" + Hex(AvatarVisuals.TeamColor(k.vt)) + ">" + k.v + "</color>";
-                float wdt = 560f;
-                Fill(W - wdt - 20, y, wdt, 32, new Color(0f, 0f, 0f, 0.5f));
-                GUI.Label(new Rect(W - wdt - 10, y, wdt - 20, 32), txt, feedLbl);
+                bool fell = k.w == DeathCause.Fall || (k.w == DeathCause.OutOfMap && LapsoTemporalMap.Instance == null);
+                string w = fell ? "" : k.w >= 0 ? WeaponDB.Name(k.w) : DeathCause.Name(k.w);
+                float vW = feedLbl.CalcSize(new GUIContent(k.v)).x;
+                float wW = w.Length > 0 ? feedLbl.CalcSize(new GUIContent(w)).x : 0f;
+                float aW = string.IsNullOrEmpty(k.a) ? 0f : feedLbl.CalcSize(new GUIContent(k.a)).x;
+                int icons = (k.wall ? 1 : 0) + (k.head ? 1 : 0) + (fell ? 1 : 0);
+                float iconsW = icons > 0 ? icons * FeedIcon + (icons - 1) * 4f : 0f;
+                float total = vW + (icons > 0 ? FeedGap + iconsW : 0f) + (wW > 0f ? FeedGap + wW : 0f) + (aW > 0f ? FeedGap + aW : 0f);
+                float x = W - 30f;
+                Fill(x - total - 12f, y, total + 22f, 32, new Color(0f, 0f, 0f, 0.5f));
+                x = FeedText(x, y, vW, k.v, AvatarVisuals.TeamColor(k.vt));
+                if (icons > 0)
+                {
+                    x -= FeedGap;
+                    if (k.head) x = FeedPic(x, y, FeedIcons.Head, FeedGray);
+                    if (k.wall) x = FeedPic(x, y, FeedIcons.Wall, FeedGray);
+                    if (fell) x = FeedPic(x, y, FeedIcons.Fall, FeedGray);
+                    x += 4f;
+                }
+                if (wW > 0f) x = FeedText(x - FeedGap, y, wW, w, FeedGray);
+                if (aW > 0f) FeedText(x - FeedGap, y, aW, k.a, AvatarVisuals.TeamColor(k.at));
                 y += 36f;
             }
+        }
+
+        /// <summary>Draws text ending at x; returns where it starts.</summary>
+        float FeedText(float x, float y, float w, string s, Color c)
+        {
+            var old = GUI.color;
+            GUI.color = c;
+            GUI.Label(new Rect(x - w, y, w + 2f, 32), s, feedLbl);
+            GUI.color = old;
+            return x - w;
+        }
+
+        /// <summary>Draws an icon ending at x; returns where the next one ends (4 px gap).</summary>
+        float FeedPic(float x, float y, Texture2D t, Color c)
+        {
+            var old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(new Rect(x - FeedIcon, y + (32f - FeedIcon) * 0.5f, FeedIcon, FeedIcon), t);
+            GUI.color = old;
+            return x - FeedIcon - 4f;
         }
 
         void Announcement()

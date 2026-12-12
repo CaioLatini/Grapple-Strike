@@ -45,7 +45,6 @@ namespace GrappleStrike
             d[" rounds); troca de lados após o round "] = " rounds); sides swap after round ";
             d[" tomaram a zona"] = " took the zone";
             d[" vence (máx. "] = " wins (max. ";
-            d[" • HS"] = " • HS";
             d["). Abra o cliente da Steam e faça login. "] = "). Open the Steam client and sign in. ";
             d["+ BOTS"] = "+ BOTS";
             d["0;;'sem'"] = "0;;'none'";
