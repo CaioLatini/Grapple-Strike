@@ -15,6 +15,12 @@ $git = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'GitHubDesktop\app-*\resources
 if (-not $git) { $git = (Get-Command git -ErrorAction SilentlyContinue).Source }
 if (-not $git) { Write-Host "Git nao encontrado (instale o GitHub Desktop)." -ForegroundColor Red; exit 1 }
 
+# bring in edits made on github.com first (README, site text)
+Push-Location $Repo
+& $git pull -q --ff-only
+if ($LASTEXITCODE -ne 0) { Pop-Location; Write-Host "Nao consegui atualizar o clone (git pull). Resolva no GitHub Desktop e rode de novo." -ForegroundColor Red; exit 1 }
+Pop-Location
+
 # source
 foreach ($dir in 'Assets', 'Packages', 'ProjectSettings', 'ArtSource', 'Tools') {
     robocopy (Join-Path $proj $dir) (Join-Path $Repo $dir) /MIR /NFL /NDL /NJH /NJS /NP | Out-Null

@@ -1482,7 +1482,7 @@ namespace GrappleStrike
             // The last pass uses a customized reticle (test save keys: the player's settings are never touched).
             RedDotSettings.KeyPrefix = "gs_test_rd_";
             RedDotSettings.DeleteSaved();
-            foreach (int id in new[] { WeaponDB.P67, WeaponDB.M60, WeaponDB.Magnum, WeaponDB.AR7, -WeaponDB.P67 })
+            foreach (int id in new[] { WeaponDB.P67, WeaponDB.P9, WeaponDB.M60, WeaponDB.Magnum, WeaponDB.AR7, -WeaponDB.P67 })
             {
                 if (id < 0)
                 {
@@ -1491,7 +1491,8 @@ namespace GrappleStrike
                     RedDotSettings.Save();
                 }
                 int wid = Mathf.Abs(id);
-                me.weapons.DebugGive(wid, WeaponDB.P9);
+                bool sec = WeaponDB.Get(wid).slot == WeaponSlot.Secondary;
+                me.weapons.DebugGive(sec ? WeaponDB.AR7 : wid, sec ? wid : WeaponDB.P9, -1, sec ? 1 : 0);
                 yield return new WaitForSeconds(1.2f);
                 float baseFov = GameSettings.VerticalFov();
                 float ta = Time.time;

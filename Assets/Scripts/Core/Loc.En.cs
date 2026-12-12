@@ -439,8 +439,8 @@ namespace GrappleStrike
             d["Rifle"] = "Rifle";
             d["Arraste para girar a arma; a roda do mouse aproxima."] = "Drag to turn the weapon; the mouse wheel zooms.";
             // weapons
-            d["Pistola 9mm silenciada, precisa, pente grande. V alterna semiautomática / automática."] = "Suppressed, accurate 9mm pistol, large magazine. V toggles semi-auto / full-auto.";
-            d["Metralhadora leve silenciada: 50 balas, 35 no corpo, 90 na cabeça. Pesada. V alterna para rajada de 3 sem recuo: as 3 balas saem exatamente na mira."] = "Suppressed light machine gun: 50 rounds, 35 to the body, 90 to the head. Heavy. V toggles a recoil-free 3-round burst: all 3 bullets land exactly on the sight.";
+            d["Pistola 9mm silenciada com red dot, precisa, pente grande. V alterna semiautomática / automática."] = "Suppressed, accurate 9mm pistol with a red dot, large magazine. V toggles semi-auto / full-auto.";
+            d["Metralhadora leve silenciada com mira aberta: 50 balas, 35 no corpo, 90 na cabeça. Pesada. V alterna para rajada de 3 sem recuo: as 3 balas saem exatamente na mira."] = "Suppressed light machine gun with iron sights: 50 rounds, 35 to the body, 90 to the head. Heavy. V toggles a recoil-free 3-round burst: all 3 bullets land exactly on the sight.";
             // skins
             d["Camuflada"] = "Camo";
             d["Psicodélica"] = "Psychedelic";

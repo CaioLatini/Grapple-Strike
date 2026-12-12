@@ -223,14 +223,14 @@ namespace GrappleStrike
             // ============================== PISTOLAS ==============================
             new WeaponProfile
             {
-                id = P9, name = "P9 Vespa", desc = "Pistola 9mm silenciada, precisa, pente grande. V alterna semiautomática / automática.", sound = "pistol", silenced = true,
+                id = P9, name = "P9 Vespa", desc = "Pistola 9mm silenciada com red dot, precisa, pente grande. V alterna semiautomática / automática.", sound = "pistol", silenced = true,
                 slot = WeaponSlot.Secondary, kind = WeaponKind.Pistol,
-                damage = 26, rangeMod = 0.85f, penetration = 0.12f,
-                rpm = 400f, auto = false, autoToggle = true, mag = 20, reserve = 120, reloadTime = 2.2f, deployTime = 0.5f,
-                standInacc = 0.3f, moveInacc = 0f, airInacc = 0f, perShotInacc = 0.55f, inaccRecover = 5f, // precisão 70%
+                damage = 28, rangeMod = 0.85f, penetration = 0.12f, // 28 = dano 20% no arsenal (28 / 140)
+                rpm = 585f, auto = false, autoToggle = true, mag = 20, reserve = 120, reloadTime = 2.2f, deployTime = 0.5f,
+                standInacc = 0.15f, moveInacc = 0f, airInacc = 0f, perShotInacc = 0.55f, inaccRecover = 5f, // precisão 85%; 585 rpm = cadência 65%
                 maxSpeedU = 240f,
                 kickUp = 1.3f, kickSide = 0.3f, kickRiseShots = 4f, kickJitter = 0.3f,
-                sight = SightType.Iron, adsFovMul = 0.9f, adsInaccMul = 0.7f, adsSpeedMul = 0.85f, adsTime = 0.12f, adsDistance = 0.26f
+                sight = SightType.RedDot, adsFovMul = 0.667f, adsInaccMul = 0.7f, adsSpeedMul = 0.85f, adsTime = 0.12f, adsDistance = 0.26f
             },
             new WeaponProfile
             {
@@ -271,14 +271,14 @@ namespace GrappleStrike
             // ============================== METRALHADORA LEVE ==============================
             new WeaponProfile
             {
-                id = M60, name = "M60 Bigorna", desc = "Metralhadora leve silenciada: 50 balas, 35 no corpo, 90 na cabeça. Pesada. V alterna para rajada de 3 sem recuo: as 3 balas saem exatamente na mira.", sound = "lmg", silenced = true,
+                id = M60, name = "M60 Bigorna", desc = "Metralhadora leve silenciada com mira aberta: 50 balas, 35 no corpo, 90 na cabeça. Pesada. V alterna para rajada de 3 sem recuo: as 3 balas saem exatamente na mira.", sound = "lmg", silenced = true,
                 slot = WeaponSlot.Primary, kind = WeaponKind.LMG,
                 damage = 35, headMult = 90f / 35f, rangeMod = 0.97f, penetration = 0.5f,
                 rpm = 675f, auto = true, burst = 3, burstRpm = 750f, burstPause = 0.3f, burstInaccMul = 0f, burstNoRecoil = true, mag = 50, reserve = 150, reloadTime = 4.6f, deployTime = 0.9f, // 675 = cadência 75%
                 standInacc = 0.6f, moveInacc = 0f, airInacc = 0f, perShotInacc = 0.12f, inaccRecover = 4f,
                 maxSpeedU = 195f,
                 kickUp = 0.7f, kickSide = 1.0f, kickRiseShots = 12f, kickJitter = 0.6f,
-                sight = SightType.RedDot, adsFovMul = 0.667f, adsInaccMul = 0.65f, adsSpeedMul = 0.7f, adsTime = 0.25f, adsDistance = 0.18f
+                sight = SightType.Iron, adsFovMul = 0.8f, adsInaccMul = 0.65f, adsSpeedMul = 0.7f, adsTime = 0.25f, adsDistance = 0.18f
             },
 
             // ============================== ESCOPETA ==============================

@@ -14,8 +14,8 @@ Micro-FPS multiplayer P2P em Unity 6 (6000.5.6f1) + C#, com física de movimento
 - **Bots:** **Pacífico**, **Comum** (novo, mais fácil) e **Difícil** (o antigo Comum). O Super Hard saiu.
 - **Multiplayer:** o host define quantos bots cada time terá, como no modo contra máquina.
 - **Armas:**
-  - **M60:** silenciada; a rajada tem **recoil zero** (os 3 tiros saem exatamente onde você mirou); cadência no automático +75%; pente trocado por um tambor redondo logo abaixo do corpo, com as faces redondas viradas para a frente e para trás (de lado aparece só a espessura).
-  - **P9 Vespa:** silenciada, com silenciador fino e longo no cano; precisão sobe para 70%.
+  - **M60:** silenciada, com **mira aberta** (perdeu o red dot); a rajada tem **recoil zero** (os 3 tiros saem exatamente onde você mirou); cadência no automático +75%; pente trocado por um tambor redondo logo abaixo do corpo, com as faces redondas viradas para a frente e para trás (de lado aparece só a espessura).
+  - **P9 Vespa:** silenciada, com silenciador fino e longo no cano e **red dot** (no lugar da mira aberta). No arsenal: dano 20% (28), cadência 65% (585 rpm), precisão 85%.
   - **Escopeta:** cadência +15%.
   - **Katana:** um golpe a cada **1,25 s**; ponta refeita, curva e fluida.
 - **Arsenal:** subtítulo mostra só o tipo; detalhes em linhas (Dano por tiro, Cadência em tiros por segundo, Pente, Mira); fileira de skins rolável.
@@ -34,7 +34,7 @@ Micro-FPS multiplayer P2P em Unity 6 (6000.5.6f1) + C#, com física de movimento
   - **Requisito, uma vez:** vincular o projeto ao Unity Cloud e ligar o Relay. No editor: **Edit → Project Settings → Services**, entrar com a conta Unity e vincular a um projeto. No painel [cloud.unity.com](https://cloud.unity.com) não há botão de ativar: Relay e Lobby ficam disponíveis assim que o projeto está vinculado, e as telas de "Setup guide" do painel só repetem o passo a passo. Depois de vincular, gere os builds de novo (o ID do projeto entra no build). Sem isso, HOSPEDAR mostra "Falha ao criar a sala online". **Já está feito neste projeto** (projeto "Grapple Strike" no Unity Cloud).
   - **Quem hospeda pelo navegador** precisa manter a aba **aberta e visível**: em segundo plano o navegador congela a página e a partida trava para todos (o lobby avisa). O host também roda os bots; com muitos bots, prefira hospedar pelo .exe.
 - **Publicar no GitHub Pages:** suba o conteúdo de `Builds/WebPublish` (o build sem a pasta de debug) para um repositório público e ative **Settings → Pages** (branch `main`, pasta raiz). O endereço fica `https://<usuário>.github.io/<repositório>/`. Os arquivos `.unityweb` são descompactados pelo próprio jogo, então o GitHub Pages serve como está.
-  - **Publicado em:** <https://caiolatini.github.io/grapple-strike/>. O repositório `CaioLatini/grapple-strike` é o **portfólio**: código-fonte (`Assets`, `Packages`, `ProjectSettings`, `ArtSource`, `Tools`), um README em inglês para quem programa e este arquivo como `DEVELOPMENT.md`. O site fica em **`docs/`** (GitHub Pages servindo `main` + `/docs`): a página de apresentação em `docs/index.html` e `docs/site/` (com carrossel de fotos de cada mapa em `docs/site/img/maps/<mapa>/0-4.jpg`), e o jogo em **`/jogar/`** (`docs/jogar/index.html`, página própria em tela inteira). A versão para Windows é baixada do **Release** mais recente do repositório (arquivo `GrappleStrike-Win64.zip`).
+  - **Publicado em:** <https://caiolatini.github.io/Grapple-Strike/>. O repositório `CaioLatini/Grapple-Strike` é o **portfólio**: código-fonte (`Assets`, `Packages`, `ProjectSettings`, `ArtSource`, `Tools`), um README em inglês para quem programa e este arquivo como `DEVELOPMENT.md`. O site fica em **`docs/`** (GitHub Pages servindo `main` + `/docs`): a página de apresentação em `docs/index.html` e `docs/site/` (com carrossel de fotos de cada mapa em `docs/site/img/maps/<mapa>/0-4.jpg`), e o jogo em **`/jogar/`** (`docs/jogar/index.html`, página própria em tela inteira). A versão para Windows é baixada do **Release** mais recente do repositório (arquivo `GrappleStrike-Win64.zip`).
   - **Atualizar:** gere o build de navegador e rode `Tools\publish-repo.ps1` (opcional `-Message "texto"`; `-NoBuild` sobe só o código). Ele copia o código e o build para o clone local (`%USERPROFILE%\GitHub\grapple-strike`) e faz o commit; depois é clicar em **Push origin** no GitHub Desktop. O site e o README do repositório não são tocados. Para a versão de Windows, edite o Release no GitHub e troque o zip (mesmo nome). O Pages republica em 1–2 minutos; quem já abriu o jogo pode precisar de Ctrl+F5.
 - **Testar no seu PC antes de publicar:** `Tools/Jogar-no-navegador.cmd` sobe um servidor local na porta **8080** (`Tools/serve-web.ps1`, `-LocalOnly` para só este PC) e abre `http://localhost:8080`.
 - **O que funciona no navegador:** salas online, contra máquina, treino, explorar (espectador), arsenal, skins e configurações (salvas no navegador).
@@ -213,8 +213,8 @@ Teste automático: `-gs-host <mapa> -gs-relay` cria a sala e escreve o código n
 
 | Mira | Armas |
 |---|---|
-| Red dot | P67 Vespeiro, M60 Bigorna, Magnum Trovão |
-| Mira aberta (alça e massa com trítio) | AR-7 Falcão, P9 Vespa, Escopeta Brava |
+| Red dot | P67 Vespeiro, P9 Vespa, Magnum Trovão |
+| Mira aberta (alça e massa com trítio) | AR-7 Falcão, M60 Bigorna, Escopeta Brava |
 | Luneta | Lança-500 |
 
 - **Armas (`Assets/Scripts/Weapons/WeaponProfile.cs`):** a ficha de cada arma, com a explicação de cada parâmetro (unidade e efeito no jogo) e o catálogo das armas no mesmo arquivo. Mecânica: spread estilo CS (base, movimento, ar e acúmulo de spray), spray pattern determinístico e aprendível (a câmera mostra 45% do recoil, como no CS:GO), headshot 4x (AR-7 e M60 têm valores próprios, abaixo), queda de dano por distância e wallbang com penetração por espessura.
@@ -247,7 +247,7 @@ Regras gerais: **munição infinita** em todas as armas (o pente e a recarga con
 | **M60 Bigorna** | **35** | **90** | 600 rpm; **750 rpm na rajada** | 50 | rajada de 3 com 0,3 s entre rajadas, **quase sem dispersão**; o modelo ganhou **coronha** |
 | **Lança-500** | 115 | | 41 rpm | 5 | 100% de precisão sempre; **a mira não balança mais depois do tiro** |
 | **Escopeta Brava** | 9 × 22 | | 70 rpm | 7 | **espalha menos** (abertura 2,2°, era 3,2°) |
-| **P9 Vespa** | 26 | | 400 rpm | 20 | **semi ou automática (V)** |
+| **P9 Vespa** | 28 | | 585 rpm | 20 | **semi ou automática (V)** |
 | **Magnum Trovão** | **60 no peito** (dois matam) | 240 | 267 rpm | 7 | **volta do recuo em 0,50 s** entre disparos; perde pouco com a distância (dois no peito matam até ~60 m) |
 | **Katana** | **100 em qualquer golpe** (frente ou costas) | | 2 golpes/s | | **alcance 3,96 m** (2,2 m + 80%); o dano vem da lâmina inteira |
 

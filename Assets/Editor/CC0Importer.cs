@@ -36,7 +36,7 @@ namespace GrappleStrike.EditorTools
         {
             new GunSpec { id = WeaponDB.AR7, fbx = "AssaultRifle_2", length = 0.88f, grip = 0.30f, fore = 0.72f, sightRear = 0.50f, sightFront = 0.93f, sightScale = 1f },
             new GunSpec { id = WeaponDB.R4, fbx = "AssaultRifle2_1", length = 0.84f, grip = 0.42f, hand = 0.31f, fore = 0.70f, sightRear = 0.47f, sightScale = 1f },
-            new GunSpec { id = WeaponDB.M60, fbx = "AssaultRifle2_3", length = 0.95f, grip = 0.30f, hand = 0.075f, fore = 0.48f, sightRear = 0.42f, sightScale = 1.3f, stock = 0.27f },
+            new GunSpec { id = WeaponDB.M60, fbx = "AssaultRifle2_3", length = 0.95f, grip = 0.30f, hand = 0.075f, fore = 0.48f, sightRear = 0.42f, sightFront = 0.93f, sightScale = 1.3f, stock = 0.27f },
             new GunSpec { id = WeaponDB.Shotgun, fbx = "Shotgun_1", length = 1.0f, grip = 0.25f, fore = 0.75f, sightRear = 0.36f, sightFront = 0.97f, sightScale = 1f },
             new GunSpec { id = WeaponDB.Sniper, fbx = "SniperRifle_3", length = 1.15f, grip = 0.20f, fore = 0.58f },
             new GunSpec { id = WeaponDB.P9, fbx = "Pistol_4", length = 0.19f, grip = 0.27f, fore = 0.27f, sightRear = 0.08f, sightFront = 0.93f, sightScale = 0.85f },

@@ -185,7 +185,7 @@ namespace GrappleStrike.EditorTools
             Box(charge, V(x2 + 20, 110, -20), V(8, 15, 18), black);
             Mark(charge, "ChargeHold", V(x2 + 24, 110, -26));
             Mark(root.transform, "Eject", V(x + 4, 86, -60));
-            Drop((15, 108), (1, 42)); // open sights (front post, rear sight): the red dot replaces them
+            Drop((15, 108), (1, 42)); // modelled sights (front post, rear sight): replaced by the open sights built on the mount
         }
 
         static void BuildShotgun()

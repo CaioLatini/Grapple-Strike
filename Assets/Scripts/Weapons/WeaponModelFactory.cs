@@ -107,11 +107,11 @@ namespace GrappleStrike
             {
                 case WeaponDB.Katana: Katana(t); break;
                 case WeaponDB.Machete: Machete(t); break;
-                case WeaponDB.P9: P9(t); SightBuilder.AddIron(t, 0.058f, -0.025f, 0.145f); break;
+                case WeaponDB.P9: P9(t); SightBuilder.AddRedDot(t, 0.078f, -0.01f, 0.85f); break;
                 case WeaponDB.Magnum: Magnum(t); SightBuilder.AddRedDot(t, 0.1f, 0.06f, 0.85f); break;
                 case WeaponDB.AR7: AR7(t); SightBuilder.AddIron(t, 0.083f, 0.12f, 0.6f); break;
                 case WeaponDB.R4: R4(t); SightBuilder.AddRedDot(t, 0.108f, 0.08f); break;
-                case WeaponDB.M60: M60(t); SightBuilder.AddRedDot(t, 0.135f, 0.12f, 1.3f); break;
+                case WeaponDB.M60: M60(t); SightBuilder.AddIron(t, 0.12f, 0.12f, 0.6f, 1.2f); break;
                 case WeaponDB.Shotgun: Shotgun(t); SightBuilder.AddIron(t, 0.064f, 0.1f, 0.66f); break;
                 case WeaponDB.Sniper: Sniper(t); break;
                 case WeaponDB.P67: P67(t); SightBuilder.AddRedDot(t, 0.131f, 0.05f, 0.9f); break;
