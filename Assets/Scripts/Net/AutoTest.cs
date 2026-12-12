@@ -1620,7 +1620,7 @@ namespace GrappleStrike
             yield return WaitLive(me);
             var enemies = new List<PlayerAvatar>();
             foreach (var a in PlayerAvatar.All) if (a != null && a != me && a.alive.Value && a.team.Value != me.team.Value) enemies.Add(a);
-            if (enemies.Count < 3) { Log("FAIL feed: need 3 live enemies, found " + enemies.Count); yield break; }
+            if (enemies.Count < 5) { Log("FAIL feed: need 5 live enemies, found " + enemies.Count); yield break; }
             var target = enemies[0];
             me.weapons.DebugGive(WeaponDB.Sniper, WeaponDB.P9, -1, 0);
             for (int i = 0; i < 60; i++) yield return null;
@@ -1645,10 +1645,42 @@ namespace GrappleStrike
             Log("feed wallbang: fired=" + fired + " target dead=" + !target.alive.Value + " last='" + GameUI.DebugLastKill + "' (expected head True, wall True)");
             Destroy(wall);
             yield return new WaitForSeconds(0.3f);
-            enemies[1].ServerApplyDamage(1000, me, WeaponDB.AR7, false, me.EyePosition);
+
+            // espeto: two enemies in a line, one headshot goes through the first into the second
+            var front = enemies[1];
+            var back = enemies[2];
+            var lines = new List<string>();
+            int feedBefore = GameUI.DebugKillCount, espetoShots = 0;
+            float te = Time.time;
+            for (int i = 0; Time.time - te < 3f && (front.alive.Value || back.alive.Value); i++)
+            {
+                me.health.Value = 100;
+                if (front.alive.Value) front.move.ResetState(me.transform.position + fwd * 8f, Quaternion.LookRotation(-fwd));
+                if (back.alive.Value)
+                {
+                    // the back one's head sits on the line from the eye through the front one's head, 3 m further
+                    Vector3 eye = CameraRig.Instance.cam.transform.position, fh = front.visuals.HeadCamPosition;
+                    Vector3 bp = me.transform.position + fwd * 11f;
+                    back.move.ResetState(bp, Quaternion.LookRotation(-fwd));
+                    Vector3 headOff = back.visuals.HeadCamPosition - back.transform.position;
+                    Vector3 want = eye + (fh - eye).normalized * (Vector3.Distance(eye, fh) + 3f);
+                    if (front.alive.Value) back.move.ResetState(want - headOff, Quaternion.LookRotation(-fwd));
+                }
+                var f = Aim(me, (front.alive.Value ? front : back).visuals.HeadCamPosition);
+                if (i == 5 && me.weapons.Zoom == 0) { f.alt = true; f.altPressed = true; }
+                // a single bullet: it has to kill both
+                if (espetoShots == 0 && Time.time - te > 0.4f && me.weapons.CanFireNow) { f.fire = true; f.firePressed = true; espetoShots++; }
+                PlayerAvatar.TestInput = f;
+                yield return null;
+                while (GameUI.DebugKillCount > feedBefore + lines.Count) lines.Add(GameUI.DebugKill(feedBefore + lines.Count));
+            }
+            PlayerAvatar.TestInput = new InputFrame();
+            Log("feed espeto: shots=" + espetoShots + " back hp=" + back.health.Value + " front dead=" + !front.alive.Value + " back dead=" + !back.alive.Value + " lines: " + string.Join(" / ", lines) + " (expected front wall False, back wall True)");
+
+            enemies[3].ServerApplyDamage(1000, me, WeaponDB.AR7, false, me.EyePosition);
             yield return new WaitForSeconds(0.3f);
             Log("feed plain: last='" + GameUI.DebugLastKill + "'");
-            enemies[2].ServerApplyDamage(1000, null, DeathCause.Fall, false, enemies[2].transform.position);
+            enemies[4].ServerApplyDamage(1000, null, DeathCause.Fall, false, enemies[4].transform.position);
             yield return new WaitForSeconds(0.3f);
             Log("feed bot fall: last='" + GameUI.DebugLastKill + "'");
             me.ServerApplyDamage(1000, null, DeathCause.Fall, false, me.transform.position);

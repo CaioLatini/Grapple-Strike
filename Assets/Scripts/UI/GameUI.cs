@@ -30,6 +30,7 @@ namespace GrappleStrike
         struct KillEntry { public string a, v; public int at, vt, w; public bool head, wall; public float time; }
         struct ScoreRow { public string name; public int team, kills, deaths; public bool dead; }
         static readonly List<KillEntry> kills = new List<KillEntry>();
+        static int killsAdded;
         static string annBig = "", annSmall = "";
         static float annUntil, annStart;
 
@@ -55,6 +56,7 @@ namespace GrappleStrike
         public static void AddKill(string a, string v, int at, int vt, int w, bool head, bool wall = false)
         {
             kills.Add(new KillEntry { a = a, v = v, at = at, vt = vt, w = w, head = head, wall = wall, time = Time.time });
+            killsAdded++;
             if (kills.Count > 6) kills.RemoveAt(0);
         }
 
@@ -1025,7 +1027,11 @@ namespace GrappleStrike
         }
 
         /// <summary>Last kill feed line, for the tests: "attacker|weapon|head|wall|victim".</summary>
-        public static string DebugLastKill => kills.Count == 0 ? "" : kills[kills.Count - 1].a + "|" + kills[kills.Count - 1].w + "|" + kills[kills.Count - 1].head + "|" + kills[kills.Count - 1].wall + "|" + kills[kills.Count - 1].v;
+        public static string DebugLastKill => kills.Count == 0 ? "" : DebugLine(kills[kills.Count - 1]);
+        /// <summary>Kills added since the game started (the feed itself keeps only the last 6), and the line of one of them.</summary>
+        public static int DebugKillCount => killsAdded;
+        public static string DebugKill(int n) { int i = kills.Count - (killsAdded - n); return i >= 0 && i < kills.Count ? DebugLine(kills[i]) : "?"; }
+        static string DebugLine(KillEntry k) => k.a + "|" + k.w + "|" + k.head + "|" + k.wall + "|" + k.v;
 
         const float FeedIcon = 29f, FeedGap = 12f;
         static readonly Color FeedGray = new Color(0.87f, 0.87f, 0.87f);

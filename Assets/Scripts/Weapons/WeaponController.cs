@@ -10,7 +10,7 @@ namespace GrappleStrike
         public byte region;
         public float distance;
         public float mul;
-        /// <summary>The bullet went through a wall before this hit (wallbang icon in the kill feed).</summary>
+        /// <summary>The bullet went through a wall or another player before this hit (wallbang icon in the kill feed).</summary>
         public bool wall;
 
         public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
@@ -501,6 +501,7 @@ namespace GrappleStrike
                         hitList.Add(new HitInfo { target = t.NetworkObjectId, region = (byte)hb.region, distance = traveled + hit.distance, mul = dmgMul, wall = walled });
                         AddImpact(hit.point, -dir, 2);
                         dmgMul *= 0.75f; // bullets keep going through bodies, weaker
+                        walled = true;   // whoever is behind is hit through this body: counts as a wallbang too
                     }
                     o = hit.point + dir * 0.005f;
                     remaining -= step;
